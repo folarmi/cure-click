@@ -21,7 +21,6 @@ const CompletedAppointment = ({
   toggleModal,
   selectedAppointment,
 }: Prop) => {
-  console.log(selectedAppointment);
   return (
     <div className="rounded-lg p-4 bg-white w-auto md:w-[522px]">
       <AppointmentModalHeader toggleModal={toggleModal} />
