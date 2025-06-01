@@ -31,7 +31,7 @@ const PaymentConfirmationModal = ({
   const handleAppointmentBooking = () => {
     verifyPaymentMutation.mutate({
       // serviceFee: serviceFee,
-      serviceFee: "90,000",
+      serviceFee: "90000",
       currency: "NGN",
       // customerEmail,
       customerEmail: "realPatient@mailinator.com",

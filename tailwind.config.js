@@ -1,8 +1,5 @@
 /** @type {import('tailwindcss').Config} */
-const { colors } = require("@radix-ui/colors");
 const radixColors = require("@radix-ui/colors");
-
-console.log("config", colors);
 
 export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
