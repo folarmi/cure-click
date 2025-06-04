@@ -298,3 +298,40 @@ export function formatTimeTo12Hour(timeString: string): string {
     hour12: true,
   });
 }
+
+export function combineDateAndTimeToISO(
+  isoDateString: string,
+  timeString: string
+): string | null {
+  try {
+    const date = parseISO(isoDateString);
+    const dateOnly = format(date, "yyyy-MM-dd");
+
+    // Try parsing 12-hour format first
+    let dateTime = parse(
+      `${dateOnly} ${timeString}`,
+      "yyyy-MM-dd h:mm a",
+      new Date()
+    );
+
+    // If invalid, try 24-hour format
+    if (!isValid(dateTime)) {
+      dateTime = parse(
+        `${dateOnly} ${timeString}`,
+        "yyyy-MM-dd HH:mm",
+        new Date()
+      );
+    }
+
+    // Final check
+    if (!isValid(dateTime)) {
+      console.error("Invalid time string:", timeString);
+      return null;
+    }
+
+    return dateTime.toISOString();
+  } catch (error) {
+    console.error("Error combining date and time:", error);
+    return null;
+  }
+}

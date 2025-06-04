@@ -54,6 +54,7 @@ const ModuleContent = ({ appointmentsData, selectedAppointment }: Prop) => {
     }
     setMeetingTwoCancel(!meetingTwoCancel);
   };
+
   return (
     <Flex className="flex-col md:flex-row">
       <Box>
