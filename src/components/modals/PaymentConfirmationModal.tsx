@@ -33,6 +33,9 @@ const PaymentConfirmationModal = ({
     enabled: userType === "patient",
   });
 
+  console.log(doctorData);
+  console.log(userType === "patient");
+
   const verifyPaymentMutation = useCustomMutation({
     endpoint: `payment/api/flutterwave/verify-payment?transactionId=${transactionID}`,
     errorMessage: (error: any) => error?.response?.data?.message,
@@ -44,12 +47,12 @@ const PaymentConfirmationModal = ({
   const handleAppointmentBooking = () => {
     const [startTime] = timeSlot.split("-").map((part: string) => part.trim());
     const formData = {
-      doctorName: doctorData?.data?.firstname,
       appointmentDateTime: combineDateAndTimeToISO(selectedDate, startTime),
-      doctorPricing: doctorData?.data?.pricing,
       currency: "NGN",
       patientEmail: userObject?.email,
       patientName: userObject?.username,
+      doctorName: doctorData?.data?.firstname,
+      doctorPricing: doctorData?.data?.pricing,
     };
     // console.log(formData);
     verifyPaymentMutation.mutate(formData);
