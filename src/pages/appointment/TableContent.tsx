@@ -28,6 +28,7 @@ import {
   triggerToggleRescheduleModalTwo,
   triggerToggleUpcomingDetails,
 } from "../../utils/toggleFunctions";
+import { ExpandableText } from "../../components/atoms/ExpandedText";
 
 type Prop = {
   appointmentsData: any;
@@ -136,22 +137,24 @@ Prop) => {
         const summaryText = info.row.original?.topic;
         return (
           <Box>
-            <Text
+            {/* <Text
               size="3"
               className="text-iris12 whitespace-pre-wrap w-[500px]"
               weight="medium"
               as="p"
             >
               {info.getValue()}
-            </Text>
-            <Text
+            </Text> */}
+            <ExpandableText text={info.getValue()} />
+
+            {/* <Text
               size="2"
               className="text-gray11 whitespace-pre-wrap"
               weight="regular"
               as="p"
             >
               {summaryText}
-            </Text>
+            </Text> */}
           </Box>
         );
       },

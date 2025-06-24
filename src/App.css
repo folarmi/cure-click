@@ -123,3 +123,30 @@
   width: 100% !important;
   height: 100% !important;
 }
+
+.resize-handle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  background: linear-gradient(
+    135deg,
+    transparent 0%,
+    transparent 50%,
+    #6b7280 50%,
+    #6b7280 100%
+  );
+  cursor: nwse-resize;
+  z-index: 1001;
+}
+
+.resize-handle:hover {
+  background: linear-gradient(
+    135deg,
+    transparent 0%,
+    transparent 50%,
+    #4b5563 50%,
+    #4b5563 100%
+  );
+}

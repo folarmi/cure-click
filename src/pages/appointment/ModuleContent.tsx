@@ -18,6 +18,7 @@ import { UpComingAppointments } from "../../components/ui/UpComingAppointments";
 import { useDispatch, useSelector } from "react-redux";
 import {
   triggerToggleCancelAppointment,
+  triggerToggleCancelledDetails,
   triggerToggleCompletedAppointment,
   triggerToggleMeetingCardTwo,
   triggerToggleModal,
@@ -121,11 +122,13 @@ const ModuleContent = ({ appointmentsData, selectedAppointment }: Prop) => {
       {/* Cancelled Appointment Details Page */}
       <Modal
         show={cancelledDetails}
-        toggleModal={() => triggerToggleCancelAppointment(dispatch)}
+        // toggleModal={() => triggerToggleCancelAppointment(dispatch)}
+        toggleModal={() => triggerToggleCancelledDetails(dispatch)}
       >
         <div className="p-4">
           <CompletedAppointment
-            toggleModal={() => triggerToggleCancelAppointment(dispatch)}
+            // toggleModal={() => triggerToggleCancelAppointment(dispatch)}
+            toggleModal={() => triggerToggleCancelledDetails(dispatch)}
             ifCompleted={false}
             selectedAppointment={selectedAppointment}
           />
