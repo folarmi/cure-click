@@ -136,10 +136,20 @@ Prop) => {
         const summaryText = info.row.original?.topic;
         return (
           <Box>
-            <Text size="3" className="text-iris12" weight="medium" as="p">
+            <Text
+              size="3"
+              className="text-iris12 whitespace-pre-wrap w-[500px]"
+              weight="medium"
+              as="p"
+            >
               {info.getValue()}
             </Text>
-            <Text size="2" className="text-gray11" weight="regular" as="p">
+            <Text
+              size="2"
+              className="text-gray11 whitespace-pre-wrap"
+              weight="regular"
+              as="p"
+            >
               {summaryText}
             </Text>
           </Box>
