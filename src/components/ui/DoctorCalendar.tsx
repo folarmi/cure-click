@@ -62,7 +62,9 @@ const DoctorCalendar = ({
   const dispatch = useAppDispatch();
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [availableTimes, setAvailableTimes] = useState<any>([]);
-  const [selectedTimeSlot, setSelectedTimeSlot] = useState();
+  const [selectedTimeSlot, setSelectedTimeSlot] = useState<
+    string | undefined
+  >();
   const [currentDate, setCurrentDate] = useState(new Date());
 
   const events = transformToCalendarEvents(scheduleData);
@@ -153,6 +155,24 @@ const DoctorCalendar = ({
       toast.error("Missing required data: Time slot or date not selected");
       return;
     }
+
+    // Get start time from slot
+    // const [startTime] = selectedTimeSlot.split(" - ");
+
+    // Parse the selected time on the selected date
+    // const selectedStartDateTime = parse(
+    //   `${selectedDate.toDateString()} ${startTime}`,
+    //   "EEE MMM dd yyyy h:mm a",
+    //   new Date()
+    // );
+
+    // const now = new Date();
+
+    // if (isBefore(selectedStartDateTime, now)) {
+    //   setSelectedDate(null);
+    //   toast.error("You cannot select a time in the past.");
+    //   return;
+    // }
 
     const payload = {
       timeSlot: selectedTimeSlot,

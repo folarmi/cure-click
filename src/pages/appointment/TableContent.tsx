@@ -4,7 +4,7 @@ import { CustomText } from "../../components/ui/CustomText";
 import { RootState } from "../../lib/store";
 import { useDispatch, useSelector } from "react-redux";
 import Table from "../../components/ui/Table";
-import { createColumnHelper } from "@tanstack/react-table";
+import { createColumnHelper, PaginationState } from "@tanstack/react-table";
 import { getFullName } from "../../utils/util";
 import { format, parse } from "date-fns";
 import { EmptyAppointment } from "../../components/emptyStates/EmptyAppointment";
@@ -15,9 +15,9 @@ import {
   handleStatusAction,
 } from "../../utils/types";
 import { tabItems } from "../../utils/data";
-import Modal from "../../components/ui/Modal";
-import { Review } from "../../components/modals/Review";
-import { useState } from "react";
+// import Modal from "../../components/ui/Modal";
+// import { Review } from "../../components/modals/Review";
+// import { useState } from "react";
 import { getFirstAndLastInitials } from "../../utils/randomUtil";
 import { DefaultProfile } from "../../components/ui/DefaultProfile";
 import {
@@ -34,25 +34,31 @@ type Prop = {
   appointmentsDataIsLoading: boolean;
   selectedAppointment: Appointment;
   activeTab: string;
+  pagination: PaginationState;
+  totalElements: number;
   setActiveTab: (arg0: string) => void;
   setSelectedAppointment?: (appointment: Appointment) => void;
+  setPagination: (arg: any) => void;
 };
 
 const TableContent = ({
   appointmentsData,
   appointmentsDataIsLoading,
-  setSelectedAppointment,
   activeTab,
+  pagination,
+  setSelectedAppointment,
   setActiveTab,
-  selectedAppointment,
-}: Prop) => {
+  setPagination,
+  totalElements,
+}: // selectedAppointment,
+Prop) => {
   const dispatch = useDispatch();
   const userType = useSelector((state: RootState) => state.auth.userType);
-  const [reviewModal, setReviewModal] = useState(false);
+  // const [reviewModal, setReviewModal] = useState(false);
 
-  const toggleReviewModal = () => {
-    setReviewModal(!reviewModal);
-  };
+  // const toggleReviewModal = () => {
+  //   setReviewModal(!reviewModal);
+  // };
 
   const handleAction = (item: Appointment) => {
     setSelectedAppointment?.(item);
@@ -202,7 +208,7 @@ const TableContent = ({
             >
               View
             </p>
-            <p
+            {/* <p
               className="cursor-pointer pl-4"
               onClick={() => {
                 toggleReviewModal();
@@ -210,7 +216,7 @@ const TableContent = ({
               }}
             >
               Review
-            </p>
+            </p> */}
           </div>
         );
       },
@@ -222,9 +228,12 @@ const TableContent = ({
       <Table
         // emptyState={userType === "patient" ? <EmptyAppointment /> : undefined}
         emptyState={<EmptyAppointment />}
-        columns={columns}
         data={appointmentsData}
+        columns={columns}
         isLoading={appointmentsDataIsLoading}
+        rowCount={totalElements}
+        pagination={pagination}
+        setPagination={setPagination}
       />
     );
   };
@@ -271,14 +280,14 @@ const TableContent = ({
             ))}
         </Tabs.Root>
 
-        <Modal show={reviewModal} toggleModal={toggleReviewModal}>
+        {/* <Modal show={reviewModal} toggleModal={toggleReviewModal}>
           <div className="p-4">
             <Review
               details={selectedAppointment}
               toggleModal={toggleReviewModal}
             />
           </div>
-        </Modal>
+        </Modal> */}
       </div>
     </>
   );

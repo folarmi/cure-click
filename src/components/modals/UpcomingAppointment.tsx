@@ -35,7 +35,7 @@ const UpcomingAppointment = ({
   const [inCall, setInCall] = useState(false);
   const [roomID, setRoomID] = useState("");
   const [username, setUsername] = useState<string | undefined>("");
-  const [patientToken, setPatientToken] = useState("");
+  const [token, setToken] = useState("");
 
   const handleCancel = () => {
     toggleModal();
@@ -52,14 +52,17 @@ const UpcomingAppointment = ({
     method: "put",
     errorMessage: (error: any) => error?.response?.data?.message,
     onSuccessCallback: (data: any) => {
-      const meetingDetails = decodeLogin(
-        userType === "patient"
-          ? data?.data?.patientToken
-          : data?.data?.doctorToken
-      );
-      setRoomID(data?.data?.roomId);
-      setUsername(meetingDetails?.username);
-      setPatientToken(data.data?.patientToken);
+      const tokens = data?.data;
+      const token =
+        userType === "patient" ? tokens?.patientToken : tokens?.doctorToken;
+
+      if (!token || !tokens?.roomId) return;
+
+      const { username } = decodeLogin(token) || {};
+
+      setRoomID(tokens.roomId);
+      setUsername(username);
+      setToken(token);
       setInCall(true);
     },
     onError: () => {
@@ -91,22 +94,19 @@ const UpcomingAppointment = ({
             inset: 0, // shorthand for top: 0, right: 0, bottom: 0, left: 0
           }}
         >
-          {/* <ZegoVideoCall
-            userID={publicId}
-            username={username}
-            patientToken={patientToken}
-          /> */}
-          {inCall && roomID && patientToken && username && (
+          {inCall && roomID && token && username && (
             <ZegoVideoCall
-              patientToken={patientToken}
+              token={token}
               userID={publicId}
               username={username}
+              selectedAppointment={selectedAppointment}
+              toggleModal={toggleModal}
             />
           )}
         </div>
 
         {/* Leave button overlay */}
-        <div
+        {/* <div
           style={{
             position: "absolute",
             top: "1rem",
@@ -129,7 +129,7 @@ const UpcomingAppointment = ({
           >
             Leave Meeting
           </button>
-        </div>
+        </div> */}
       </div>
     );
   }
@@ -169,17 +169,3 @@ const UpcomingAppointment = ({
 };
 
 export { UpcomingAppointment };
-
-// {
-//   "room_id": "null1937c1fc-d9ae-44fe-b6e1-0fb138f1714e",
-//   "nbf": "Fri May 23 06:00:00 EDT 2025",
-//   "effective_time_in_seconds": "3600",
-//   "user_id": "10085709HO7F27468",
-//   "secret": "77545aebf428ee6ca2b4d6e6842b5729",
-//   "app_id": "576590338",
-//   "email": "realPatient@mailinator.com",
-//   "username": "hijic",
-//   "sub": "realPatient@mailinator.com",
-//   "iat": 1747992966,
-//   "exp": 1747993866
-// }

@@ -33,6 +33,8 @@ interface DecodedToken {
   given_name: string;
   family_name: string;
   email: string;
+  secret?: string;
+  app_id?: number;
 }
 
 export const applyUserTheme = (user: UserType) => {

@@ -1,15 +1,20 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import axios, { AxiosInstance } from "axios";
+import axios, { AxiosInstance, AxiosError } from "axios";
 
 const api: AxiosInstance = axios.create({
   baseURL: import.meta.env.VITE_BASE_URL,
 });
 
 let isRefreshing = false;
-let failedQueue: any[] = [];
+let failedQueue: Array<{
+  resolve: (value?: unknown) => void;
+  reject: (reason?: any) => void;
+}> = [];
 
-const processQueue = (error: any, token: string | null = null) => {
+const processQueue = (
+  error: AxiosError | null,
+  token: string | null = null
+) => {
   failedQueue.forEach((prom) => {
     if (error) {
       prom.reject(error);
@@ -21,60 +26,14 @@ const processQueue = (error: any, token: string | null = null) => {
   failedQueue = [];
 };
 
-api.interceptors.request.use(
-  async (config) => {
-    try {
-      const token = sessionStorage.getItem("token");
-      if (token) {
-        const headers = { ...config };
-        headers.headers.Authorization = `Bearer ${token}`;
-        return headers;
-      }
-      return config;
-    } catch (error) {
-      return config;
-    }
-  },
-  (error) => Promise.reject(error)
-);
-
-// Response interceptor
-// api.interceptors.response.use(
-//   (response) => {
-//     // Any status code that lies within the range of 2xx causes this function to trigger
-//     return response;
-//   },
-//   (error) => {
-//     const protectedRoutes = [
-//       `auth/${import.meta.env.VITE_KEY_CLOAK}/token`,
-//       "appointment/api/doctors/create-account",
-//       "/appointment/api/patients/create-account",
-//       "/public-endpoint",
-//     ];
-
-//     const isProtectedRoute = protectedRoutes.some((route) =>
-//       error.config.url.includes(route)
-//     );
-
-//     // Any status codes that falls outside the range of 2xx causes this function to trigger
-//     if (error?.response?.status === 401) {
-//       if (isProtectedRoute) {
-//         // Return the error for login page to handle
-//         return Promise.reject(error);
-//       } else {
-//         sessionStorage.removeItem("token");
-//         window.location.href = "/login";
-//       }
-//     }
-//     return Promise.reject(error);
-//   }
-// );
-
+// Single request interceptor
 api.interceptors.request.use(
   (config) => {
     const token = sessionStorage.getItem("token");
     if (token) {
+      config.headers = config.headers || {};
       config.headers.Authorization = `Bearer ${token}`;
+      // config.headers.Authorization = `Bearer ${token}jjjj`;
     }
     return config;
   },
@@ -89,46 +48,59 @@ api.interceptors.response.use(
     const protectedRoutes = [
       `auth/${import.meta.env.VITE_KEY_CLOAK}/token`,
       "appointment/api/doctors/create-account",
-      "/appointment/api/patients/create-account",
-      "/public-endpoint",
+      "appointment/api/patients/create-account",
     ];
 
     const isProtectedRoute = protectedRoutes.some((route) =>
-      originalRequest.url.includes(route)
+      originalRequest.url?.includes(route)
     );
 
-    if (error?.response?.status === 401 && !originalRequest._retry) {
-      if (isProtectedRoute) {
-        return Promise.reject(error);
-      }
+    const is401 = error.response?.status === 401;
+    const isRetry = originalRequest._retry;
+    const isProtected = isProtectedRoute;
 
-      if (isRefreshing) {
-        return new Promise(function (resolve, reject) {
-          failedQueue.push({ resolve, reject });
-        })
-          .then((token) => {
-            originalRequest.headers["Authorization"] = "Bearer " + token;
-            return axios(originalRequest);
-          })
-          .catch((err) => Promise.reject(err));
-      }
-
+    if (is401 && !isRetry && !isProtected) {
       originalRequest._retry = true;
-      isRefreshing = true;
 
-      const refreshToken = sessionStorage.getItem("refresh_token");
-
+      const refreshToken = sessionStorage.getItem("refreshToken");
       if (!refreshToken) {
         sessionStorage.removeItem("token");
+        sessionStorage.removeItem("refreshToken");
         window.location.href = "/login";
         return Promise.reject(error);
       }
 
+      if (isRefreshing) {
+        // console.log("Already refreshing, queueing request...");
+        return new Promise((resolve, reject) => {
+          failedQueue.push({ resolve, reject });
+        }).then((token) => {
+          originalRequest.headers = {
+            ...originalRequest.headers,
+            Authorization: `Bearer ${token}`,
+          };
+          return api(originalRequest);
+        });
+      }
+
+      isRefreshing = true;
+
       try {
+        const params = new URLSearchParams();
+        params.append("client_id", import.meta.env.VITE_CLIENT_ID);
+        params.append("client_secret", "a1CrgMpknrBzYV4hRGTmcgcgS7TgDT9S");
+        params.append("grant_type", import.meta.env.VITE_REFRESH_TOKEN);
+        params.append("token", refreshToken);
+
         const response = await axios.post(
-          `${import.meta.env.VITE_BASE_URL}/auth/refresh`,
+          `${import.meta.env.VITE_BASE_URL}auth/${
+            import.meta.env.VITE_KEY_CLOAK
+          }/token`,
+          params,
           {
-            refresh_token: refreshToken,
+            headers: {
+              "Content-Type": "application/x-www-form-urlencoded",
+            },
           }
         );
 
@@ -136,15 +108,20 @@ api.interceptors.response.use(
 
         sessionStorage.setItem("token", access_token);
         if (newRefreshToken) {
-          sessionStorage.setItem("refresh_token", newRefreshToken);
+          sessionStorage.setItem("refreshToken", newRefreshToken);
         }
 
-        api.defaults.headers.common["Authorization"] = "Bearer " + access_token;
-        originalRequest.headers["Authorization"] = "Bearer " + access_token;
+        api.defaults.headers.common["Authorization"] = `Bearer ${access_token}`;
         processQueue(null, access_token);
+
+        originalRequest.headers = {
+          ...originalRequest.headers,
+          Authorization: `Bearer ${access_token}`,
+        };
+
         return api(originalRequest);
       } catch (err) {
-        processQueue(err, null);
+        processQueue(err as AxiosError, null);
         sessionStorage.removeItem("token");
         sessionStorage.removeItem("refresh_token");
         window.location.href = "/login";

@@ -281,9 +281,55 @@ const Table = ({
           </div>
 
           {/* Only show pagination if there's data */}
-          {data && data.length > 0 && (
+          {/* {data && data.length > 0 && (
             <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-md shadow-sm">
-              {/* Pagination controls would go here */}
+            </div>
+          )} */}
+
+          {data && (
+            <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-md shadow-sm">
+              {/* Pagination Buttons */}
+              <button
+                className="px-3 py-1 border border-gray-300 rounded-md text-gray-600 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                onClick={() => table.firstPage()}
+                disabled={!table.getCanPreviousPage()}
+                aria-label="First Page"
+              >
+                {"<<"}
+              </button>
+              <button
+                className="px-3 py-1 border border-gray-300 rounded-md text-gray-600 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                onClick={() => table.previousPage()}
+                disabled={!table.getCanPreviousPage()}
+                aria-label="Previous Page"
+              >
+                {"<"}
+              </button>
+              <button
+                className="px-3 py-1 border border-gray-300 rounded-md text-gray-600 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                onClick={() => table.nextPage()}
+                disabled={!table.getCanNextPage()}
+                aria-label="Next Page"
+              >
+                {">"}
+              </button>
+              <button
+                className="px-3 py-1 border border-gray-300 rounded-md text-gray-600 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                onClick={() => table.lastPage()}
+                disabled={!table.getCanNextPage()}
+                aria-label="Last Page"
+              >
+                {">>"}
+              </button>
+
+              {/* Page Number Display */}
+              <span className="flex items-center gap-2 text-gray-700 text-sm font-semibold">
+                <div>Page</div>
+                <strong className="text-gray-900">
+                  {table.getState().pagination.pageIndex + 1} of{" "}
+                  {table.getPageCount().toLocaleString()}
+                </strong>
+              </span>
             </div>
           )}
         </>

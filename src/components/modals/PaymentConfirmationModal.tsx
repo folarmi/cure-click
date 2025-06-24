@@ -1,7 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Badge, Box, Button, Flex, Text } from "@radix-ui/themes";
-import { useCustomMutation } from "../../lib/apiCalls";
+import { useCustomMutation, useGetData } from "../../lib/apiCalls";
 import mark from "../../assets/paymentSuccess.svg";
+import { RootState } from "../../lib/store";
+import { useAppSelector } from "../../lib/hook";
+import { combineDateAndTimeToISO } from "../../utils/calendarutil";
 
 type Prop = {
   toggleModal: () => void;
@@ -13,13 +16,24 @@ type Prop = {
 };
 
 const PaymentConfirmationModal = ({
-  // toggleModal,
-  status,
   createAppointment,
   transactionID,
   serviceFee,
-  customerEmail,
 }: Prop) => {
+  const { selectedDate, timeSlot, doctorId } = useAppSelector(
+    (state: RootState) => state.schedule
+  );
+
+  const { userType, userObject } = useAppSelector(
+    (state: RootState) => state.auth
+  );
+
+  const { data: doctorData } = useGetData({
+    url: `appointment/api/doctors/${doctorId}`,
+    queryKey: ["GetSingleDoctor", doctorId],
+    enabled: userType === "patient" && !!doctorId,
+  });
+
   const verifyPaymentMutation = useCustomMutation({
     endpoint: `payment/api/flutterwave/verify-payment?transactionId=${transactionID}`,
     errorMessage: (error: any) => error?.response?.data?.message,
@@ -29,11 +43,17 @@ const PaymentConfirmationModal = ({
   });
 
   const handleAppointmentBooking = () => {
-    verifyPaymentMutation.mutate({
-      serviceFee: serviceFee,
+    const [startTime] = timeSlot.split("-").map((part: string) => part.trim());
+    const formData = {
+      appointmentDateTime: combineDateAndTimeToISO(selectedDate, startTime),
       currency: "NGN",
-      customerEmail,
-    });
+      patientEmail: userObject?.email,
+      patientName: userObject?.username,
+      doctorName: doctorData?.data?.firstname,
+      doctorPricing: doctorData?.data?.pricing,
+    };
+    // console.log(formData);
+    verifyPaymentMutation.mutate(formData);
   };
 
   return (
@@ -88,7 +108,7 @@ const PaymentConfirmationModal = ({
         color="grass"
         size="2"
         className=" text-white mt-4 mb-8 w-full cursor-pointer"
-        // loading={verifyPaymentMutation.isPending}
+        loading={verifyPaymentMutation.isPending}
       >
         Create Appointment
       </Button>

@@ -24,15 +24,17 @@ import { Loader } from "../../components/ui/Loader";
 import { useState } from "react";
 import { Appointment, emptyAppointment } from "../../utils/types";
 import { useForm } from "react-hook-form";
+import { PaginationState } from "@tanstack/react-table";
 
 const Appointments = () => {
   const { control, getValues } = useForm();
-
   const [activeTab, setActiveTab] = useState("");
-
   const [selectedAppointment, setSelectedAppointment] =
     useState<Appointment>(emptyAppointment);
-
+  const [pagination, setPagination] = useState<PaginationState>({
+    pageIndex: 0,
+    pageSize: 10,
+  });
   const { userType, publicId } = useSelector((state: RootState) => state.auth);
 
   const { data: doctorAvailableSessions } = useGetDoctorAvailableSessions(
@@ -42,14 +44,14 @@ const Appointments = () => {
 
   const { data: appointmentsData, isLoading: appointmentsDataIsLoading } =
     useGetData({
-      url: `appointment/api/appointments?patient=${publicId}&appointmentStatus=${activeTab}&page=0&size=100&sort=desc`,
-      queryKey: ["GetAllAppointments", activeTab],
+      url: `appointment/api/appointments?patient=${publicId}&appointmentStatus=${activeTab}&page=${pagination.pageIndex}&size=${pagination.pageSize}&sort=createdDate,desc`,
+      queryKey: ["GetAllAppointments", activeTab, JSON.stringify(pagination)],
       enabled: !!publicId && userType === "patient",
     });
 
   const { data: bookingsData, isLoading: bookingsDataIsLoading } = useGetData({
     // url: `appointment/api/doctors/${publicId}/bookings`,
-    url: `appointment/api/appointments?doctor=${publicId}&appointmentStatus=${activeTab}&page=0&size=20&sort=DESC`,
+    url: `appointment/api/appointments?doctor=${publicId}&appointmentStatus=${activeTab}&page=0&size=20&sort=createdDate,desc`,
     queryKey: ["GetAllAppointments", activeTab],
     enabled: !!publicId && userType === "doctor",
   });
@@ -204,10 +206,13 @@ const Appointments = () => {
                   <TableContent
                     appointmentsData={bookingsData?.data?.content}
                     appointmentsDataIsLoading={bookingsDataIsLoading}
-                    setSelectedAppointment={setSelectedAppointment}
                     activeTab={activeTab}
-                    setActiveTab={setActiveTab}
                     selectedAppointment={selectedAppointment}
+                    pagination={pagination}
+                    totalElements={appointmentsData?.data?.totalElements}
+                    setSelectedAppointment={setSelectedAppointment}
+                    setActiveTab={setActiveTab}
+                    setPagination={setPagination}
                   />
                 </Box>
               </Flex>
@@ -231,10 +236,13 @@ const Appointments = () => {
                 <TableContent
                   appointmentsData={appointmentsData?.data?.content}
                   appointmentsDataIsLoading={appointmentsDataIsLoading}
-                  setSelectedAppointment={setSelectedAppointment}
                   activeTab={activeTab}
-                  setActiveTab={setActiveTab}
                   selectedAppointment={selectedAppointment}
+                  pagination={pagination}
+                  totalElements={appointmentsData?.data?.totalElements}
+                  setSelectedAppointment={setSelectedAppointment}
+                  setActiveTab={setActiveTab}
+                  setPagination={setPagination}
                 />
               </Box>
             </Flex>
