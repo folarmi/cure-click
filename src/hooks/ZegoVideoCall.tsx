@@ -1,17 +1,21 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable react-hooks/exhaustive-deps */
+
 // import { ZegoUIKitPrebuilt } from "@zegocloud/zego-uikit-prebuilt";
 // import { useEffect, useRef, useState } from "react";
 // import { useNavigate } from "react-router";
 // import Modal from "../components/ui/Modal";
 // import { Appointment } from "../utils/types";
 // import { Review } from "../components/modals/Review";
+// import { useDispatch } from "react-redux";
+// import { triggerToggleUpcomingDetails } from "../utils/toggleFunctions";
 
 // type Prop = {
 //   userID: string;
 //   username: string | undefined;
-//   patientToken?: string;
+//   token?: string;
 //   selectedAppointment: Appointment;
+//   toggleModal: () => void;
 // };
 
 // function getUrlParams(url = window.location.href) {
@@ -19,17 +23,149 @@
 //   return new URLSearchParams(urlStr);
 // }
 
+// async function checkPermissions() {
+//   try {
+//     const stream = await navigator.mediaDevices.getUserMedia({
+//       audio: true,
+//       video: true,
+//     });
+//     stream.getTracks().forEach((track) => track.stop()); // Clean up
+//     return true;
+//   } catch (error) {
+//     console.error("Permission denied:", error);
+//     alert(
+//       "Camera/microphone access is required for the call. Please enable permissions."
+//     );
+//     return false;
+//   }
+// }
+
+// // export default function ZegoVideoCall({
+// //   userID,
+// //   username,
+// //   selectedAppointment,
+// // }: Prop) {
+// //   const navigate = useNavigate();
+// //   const dispatch = useDispatch();
+// //   const containerRef = useRef<HTMLDivElement | null>(null);
+// //   const zpRef = useRef<any>(null); // To store the Zego instance
+// //   const roomID = getUrlParams().get("roomID");
+// //   const [reviewModal, setReviewModal] = useState(false);
+
+// //   const toggleReviewModal = () => {
+// //     triggerToggleUpcomingDetails(dispatch);
+// //     setReviewModal(!reviewModal);
+// //   };
+
+// //   useEffect(() => {
+// //     if (!roomID || !userID || !username) {
+// //       console.error("Missing required fields:", { roomID, userID, username });
+// //       return;
+// //     }
+
+// //     const appID = Number(import.meta.env.VITE_APP_ID);
+// //     const serverSecret = import.meta.env.VITE_SERVER_SECRET;
+
+// //     const kitToken = ZegoUIKitPrebuilt.generateKitTokenForTest(
+// //       appID,
+// //       serverSecret,
+// //       roomID,
+// //       userID,
+// //       username
+// //     );
+
+// //     const zp = ZegoUIKitPrebuilt.create(kitToken);
+// //     zpRef.current = zp;
+
+// //     requestAnimationFrame(() => {
+// //       if (containerRef.current) {
+// //         zp.joinRoom({
+// //           container: containerRef.current,
+// //           sharedLinks: [
+// //             {
+// //               name: "Personal link",
+// //               url:
+// //                 window.location.protocol +
+// //                 "//" +
+// //                 window.location.host +
+// //                 window.location.pathname +
+// //                 "?roomID=" +
+// //                 roomID,
+// //             },
+// //           ],
+// //           scenario: {
+// //             mode: ZegoUIKitPrebuilt.GroupCall,
+// //           },
+// //           turnOnMicrophoneWhenJoining: true, // Forces mic permission request
+// //           turnOnCameraWhenJoining: true, // Forces camera permission request
+// //           maxUsers: 2,
+// //           onReturnToHomeScreenClicked: () =>
+// //             navigate("/dashboard/appointments"),
+
+// //           showPreJoinView: false,
+// //           showRoomTimer: true,
+
+// //           // 👇 Main fix: safe cleanup
+// //           onLeaveRoom: () => {
+// //             // Remove roomID from URL first
+// //             window.history.replaceState(null, "", window.location.pathname);
+
+// //             // Destroy zego instance
+// //             zpRef.current?.destroy();
+// //             zpRef.current = null;
+
+// //             // Then show review modal
+// //             // setTimeout(() => {
+
+// //             toggleReviewModal();
+// //             // }, 500);
+// //           },
+// //         });
+// //       } else {
+// //         console.error("Zego container ref is null");
+// //       }
+// //     });
+
+// //     // Component unmount cleanup
+// //     return () => {
+// //       zpRef.current?.destroy();
+// //       zpRef.current = null;
+// //     };
+// //   }, [roomID, userID, username]);
+
+// //   return (
+// //     <>
+// //       <div
+// //         ref={containerRef}
+// //         className="w-full h-[100vh] flex flex-col overflow-y-auto"
+// //       ></div>
+
+// //       <Modal show={reviewModal} toggleModal={toggleReviewModal}>
+// //         <div className="p-4">
+// //           <Review
+// //             details={selectedAppointment}
+// //             toggleModal={toggleReviewModal}
+// //           />
+// //         </div>
+// //       </Modal>
+// //     </>
+// //   );
+// // }
+
 // export default function ZegoVideoCall({
 //   userID,
 //   username,
 //   selectedAppointment,
 // }: Prop) {
 //   const navigate = useNavigate();
+//   const dispatch = useDispatch();
 //   const containerRef = useRef<HTMLDivElement | null>(null);
+//   const zpRef = useRef<any>(null);
 //   const roomID = getUrlParams().get("roomID");
 //   const [reviewModal, setReviewModal] = useState(false);
 
 //   const toggleReviewModal = () => {
+//     triggerToggleUpcomingDetails(dispatch);
 //     setReviewModal(!reviewModal);
 //   };
 
@@ -39,21 +175,28 @@
 //       return;
 //     }
 
-//     const appID = 576590338;
-//     const serverSecret = "77545aebf428ee6ca2b4d6e6842b5729";
+//     // 👇 New: Async function to handle permissions + Zego init
+//     const initializeCall = async () => {
+//       const hasPermissions = await checkPermissions();
+//       if (!hasPermissions) {
+//         navigate("/dashboard/appointments"); // Redirect if permissions denied
+//         return;
+//       }
 
-//     const kitToken = ZegoUIKitPrebuilt.generateKitTokenForTest(
-//       appID,
-//       serverSecret,
-//       roomID,
-//       userID,
-//       username
-//     );
+//       const appID = Number(import.meta.env.VITE_APP_ID);
+//       const serverSecret = import.meta.env.VITE_SERVER_SECRET;
 
-//     const zp = ZegoUIKitPrebuilt.create(kitToken);
+//       const kitToken = ZegoUIKitPrebuilt.generateKitTokenForTest(
+//         appID,
+//         serverSecret,
+//         roomID,
+//         userID,
+//         username
+//       );
 
-//     // Delay joinRoom until the container is mounted
-//     requestAnimationFrame(() => {
+//       const zp = ZegoUIKitPrebuilt.create(kitToken);
+//       zpRef.current = zp;
+
 //       if (containerRef.current) {
 //         zp.joinRoom({
 //           container: containerRef.current,
@@ -72,24 +215,27 @@
 //           scenario: {
 //             mode: ZegoUIKitPrebuilt.GroupCall,
 //           },
+//           turnOnMicrophoneWhenJoining: true,
+//           turnOnCameraWhenJoining: true,
 //           maxUsers: 2,
 //           onReturnToHomeScreenClicked: () =>
 //             navigate("/dashboard/appointments"),
 //           showPreJoinView: false,
 //           showRoomTimer: true,
 //           onLeaveRoom: () => {
-//             zp?.destroy();
-//             toggleReviewModal();
 //             window.history.replaceState(null, "", window.location.pathname);
+//             zpRef.current?.destroy();
+//             toggleReviewModal();
 //           },
 //         });
-//       } else {
-//         console.error("Zego container ref is null");
 //       }
-//     });
+//     };
+
+//     requestAnimationFrame(initializeCall); // 👈 Updated
 
 //     return () => {
-//       zp?.destroy();
+//       zpRef.current?.destroy();
+//       zpRef.current = null;
 //     };
 //   }, [roomID, userID, username]);
 
@@ -97,14 +243,8 @@
 //     <>
 //       <div
 //         ref={containerRef}
-//         style={{
-//           width: "100%",
-//           height: "100%",
-//           display: "flex",
-//           flexDirection: "column",
-//           overflow: "hidden",
-//         }}
-//       />
+//         className="w-full h-[100vh] flex flex-col overflow-y-auto"
+//       ></div>
 
 //       <Modal show={reviewModal} toggleModal={toggleReviewModal}>
 //         <div className="p-4">
@@ -144,28 +284,41 @@ export default function ZegoVideoCall({
   userID,
   username,
   selectedAppointment,
-}: // toggleModal,
-Prop) {
+}: Prop) {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const zpRef = useRef<any>(null); // To store the Zego instance
+  const zpRef = useRef<any>(null);
   const roomID = getUrlParams().get("roomID");
   const [reviewModal, setReviewModal] = useState(false);
+  const [permissionsGranted, setPermissionsGranted] = useState(false); // 👈 New state
 
   const toggleReviewModal = () => {
     triggerToggleUpcomingDetails(dispatch);
     setReviewModal(!reviewModal);
   };
-  console.log(reviewModal);
-  useEffect(() => {
-    if (!roomID || !userID || !username) {
-      console.error("Missing required fields:", { roomID, userID, username });
-      return;
-    }
 
-    // const appID = 576590338;
-    // const serverSecret = "77545aebf428ee6ca2b4d6e6842b5729";
+  // 👇 New: Handle permissions check on button click
+  const handleStartCall = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: true,
+        video: true,
+      });
+      stream.getTracks().forEach((track) => track.stop()); // Clean up
+      setPermissionsGranted(true);
+    } catch (error) {
+      alert(
+        "Camera/microphone access is required. Please enable permissions in your browser."
+      );
+      console.error("Permission error:", error);
+    }
+  };
+
+  // 👇 Initialize Zego only after permissions are granted
+  useEffect(() => {
+    if (!permissionsGranted || !roomID || !userID || !username) return;
+
     const appID = Number(import.meta.env.VITE_APP_ID);
     const serverSecret = import.meta.env.VITE_SERVER_SECRET;
 
@@ -180,78 +333,84 @@ Prop) {
     const zp = ZegoUIKitPrebuilt.create(kitToken);
     zpRef.current = zp;
 
-    requestAnimationFrame(() => {
-      if (containerRef.current) {
-        zp.joinRoom({
-          container: containerRef.current,
-          sharedLinks: [
-            {
-              name: "Personal link",
-              url:
-                window.location.protocol +
-                "//" +
-                window.location.host +
-                window.location.pathname +
-                "?roomID=" +
-                roomID,
-            },
-          ],
-          scenario: {
-            mode: ZegoUIKitPrebuilt.GroupCall,
+    if (containerRef.current) {
+      zp.joinRoom({
+        container: containerRef.current,
+        sharedLinks: [
+          {
+            name: "Personal link",
+            url:
+              window.location.protocol +
+              "//" +
+              window.location.host +
+              window.location.pathname +
+              "?roomID=" +
+              roomID,
           },
-          maxUsers: 2,
-          onReturnToHomeScreenClicked: () =>
-            navigate("/dashboard/appointments"),
-
-          showPreJoinView: false,
-          showRoomTimer: true,
-
-          // 👇 Main fix: safe cleanup
-          onLeaveRoom: () => {
-            // Remove roomID from URL first
-            window.history.replaceState(null, "", window.location.pathname);
-
-            // Destroy zego instance
-            zpRef.current?.destroy();
+        ],
+        scenario: {
+          mode: ZegoUIKitPrebuilt.GroupCall,
+        },
+        turnOnMicrophoneWhenJoining: true,
+        turnOnCameraWhenJoining: true,
+        maxUsers: 2,
+        onReturnToHomeScreenClicked: () => navigate("/dashboard/appointments"),
+        showPreJoinView: false,
+        showRoomTimer: true,
+        // onLeaveRoom: () => {
+        //   window.history.replaceState(null, "", window.location.pathname);
+        //   zpRef.current?.destroy();
+        //   toggleReviewModal();
+        // },
+        onLeaveRoom: () => {
+          // 1. First destroy Zego instance
+          if (zpRef.current) {
+            zpRef.current.destroy();
             zpRef.current = null;
+          }
 
-            // Then show review modal
-            // setTimeout(() => {
+          // 2. Then update URL state
+          window.history.replaceState(null, "", window.location.pathname);
 
-            toggleReviewModal();
-            // }, 500);
-          },
-        });
-      } else {
-        console.error("Zego container ref is null");
-      }
-    });
+          // 3. Finally trigger modal/navigation
+          toggleReviewModal();
+        },
+      });
+    }
 
-    // Component unmount cleanup
     return () => {
-      zpRef.current?.destroy();
-      zpRef.current = null;
+      // zpRef.current?.destroy();
+      // zpRef.current = null;
+      if (zpRef.current) {
+        zpRef.current.destroy();
+        zpRef.current = null;
+      }
     };
-  }, [roomID, userID, username]);
+  }, [permissionsGranted, roomID, userID, username]);
 
   return (
     <>
-      {/* <div
-        ref={containerRef}
-        style={{
-          // width: "100%",
-          // height: "100%",
-          width: "100vw",
-          height: "100vh",
-          display: "flex",
-          flexDirection: "column",
-          overflow: "hidden",
-        }}
-      /> */}
-      <div
-        ref={containerRef}
-        className="w-full h-[100vh] flex flex-col overflow-y-auto"
-      ></div>
+      {!permissionsGranted ? (
+        // 👇 Pre-call screen with permission button
+        <div className="flex flex-col items-center justify-center h-screen bg-gray-100">
+          <h1 className="text-2xl font-bold mb-4">Ready to Join the Call?</h1>
+          <button
+            onClick={handleStartCall}
+            className="bg-blue-500 text-white px-6 py-3 rounded-lg hover:bg-blue-600 transition"
+          >
+            Start Call
+          </button>
+          <p className="mt-4 text-gray-600">
+            You'll need to allow camera and microphone access.
+          </p>
+        </div>
+      ) : (
+        // 👇 Zego UI container (only shown after permissions)
+        <div
+          ref={containerRef}
+          className="w-full h-[100vh] flex flex-col overflow-y-auto"
+        ></div>
+      )}
 
       <Modal show={reviewModal} toggleModal={toggleReviewModal}>
         <div className="p-4">
