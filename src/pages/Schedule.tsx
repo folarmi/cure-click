@@ -85,7 +85,6 @@ const Schedule = () => {
     doctorId || ""
   );
 
-  // const singleDoctorData = {};
   const { data: patientProfileData } = useGetPatientProfile(
     userType === "patient"
   );

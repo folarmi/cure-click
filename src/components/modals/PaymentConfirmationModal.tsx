@@ -23,18 +23,16 @@ const PaymentConfirmationModal = ({
   const { selectedDate, timeSlot, doctorId } = useAppSelector(
     (state: RootState) => state.schedule
   );
+
   const { userType, userObject } = useAppSelector(
     (state: RootState) => state.auth
   );
 
   const { data: doctorData } = useGetData({
     url: `appointment/api/doctors/${doctorId}`,
-    queryKey: ["GetSingleDoctor"],
-    enabled: userType === "patient",
+    queryKey: ["GetSingleDoctor", doctorId],
+    enabled: userType === "patient" && !!doctorId,
   });
-
-  console.log(doctorData);
-  console.log(userType === "patient");
 
   const verifyPaymentMutation = useCustomMutation({
     endpoint: `payment/api/flutterwave/verify-payment?transactionId=${transactionID}`,
