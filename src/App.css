@@ -82,3 +82,38 @@
   align-items: center;
   text-align: center;
 }
+
+.permission-screen {
+  text-align: center;
+  padding: 2rem;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.error-box {
+  background: #fff0f0;
+  border-left: 4px solid #ff4d4f;
+  padding: 1rem;
+  margin: 1rem 0;
+  text-align: left;
+}
+
+.browser-hints {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.retry-button {
+  background: #1890ff;
+  color: white;
+  padding: 12px 24px;
+}
+
+.refresh-button {
+  display: block;
+  margin: 1rem auto;
+  background: transparent;
+  border: 1px solid #ddd;
+}
