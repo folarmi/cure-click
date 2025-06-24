@@ -147,7 +147,7 @@ const DoctorCard = ({
   cost,
   time,
   review,
-  cardWidth = "318",
+  // cardWidth = "318",
   id,
   className,
 }: DoctorCardProp) => {
