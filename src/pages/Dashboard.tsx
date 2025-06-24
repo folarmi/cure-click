@@ -132,7 +132,7 @@ const Dashboard = () => {
               </div>
 
               <div className="flex flex-col lg:flex-row">
-                <section className="flex flex-wrap w-full md:w-[75%] order-2 md:order-1 mt-6 lg:mt-0">
+                {/* <section className="flex flex-wrap w-full md:w-[75%] order-2 md:order-1 mt-6 lg:mt-0">
                   {doctorData?.data?.content?.length > 0 ? (
                     doctorData?.data?.content?.map((item: any) => (
                       <DoctorCard
@@ -149,6 +149,32 @@ const Dashboard = () => {
                         time="Today at 2:30pm"
                         review="5 (13 reviews)"
                         id={item?.publicId}
+                      />
+                    ))
+                  ) : (
+                    <EmptyDoctorSearch />
+                  )}
+                </section> */}
+
+                <section className="flex flex-wrap justify-evenly w-full xl:w-[85%] 2xl:w-[75%] order-2 md:order-1 mt-6 lg:mt-0">
+                  {doctorData?.data?.content?.length > 0 ? (
+                    doctorData?.data?.content?.map((item: any) => (
+                      <DoctorCard
+                        key={item?.publicId}
+                        image={item?.profilePictureUrl}
+                        doctorName={`${getFullName(
+                          item?.firstname,
+                          item?.lastname
+                        )}`}
+                        doctorType={item?.specialization || "N/A"}
+                        desc={item?.hospitalWorkPlace || "N/A"}
+                        noOfSessions={3}
+                        cost="$35 Per Session"
+                        time="Today at 2:30pm"
+                        review="5 (13 reviews)"
+                        id={item?.publicId}
+                        cardWidth="100%"
+                        className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] xl:w-[calc(25%-18px)] 2xl:w-[318px]"
                       />
                     ))
                   ) : (
