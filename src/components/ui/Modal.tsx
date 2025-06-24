@@ -5,16 +5,23 @@ type Prop = {
   toggleModal: () => void;
   ifClose?: boolean;
   children: ReactNode;
+  ifShow?: boolean;
 };
 
-const Modal = ({ show, toggleModal, children, ifClose }: Prop) => {
+const Modal = ({
+  show,
+  toggleModal,
+  children,
+  ifClose,
+  ifShow = true,
+}: Prop) => {
   if (!show) {
     return null;
   }
 
   return (
     <>
-      {show && (
+      {ifShow && show && (
         <div
           className="fixed inset-0 bg-transparent bg-black bg-opacity-50 backdrop-blur-sm z-50"
           onClick={toggleModal}

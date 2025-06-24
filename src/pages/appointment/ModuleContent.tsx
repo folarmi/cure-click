@@ -135,6 +135,7 @@ const ModuleContent = ({ appointmentsData, selectedAppointment }: Prop) => {
       {/* Upcoming Appointment Details Page */}
       <Modal
         show={upcomingDetails}
+        ifShow={false}
         toggleModal={() => triggerToggleUpcomingDetails(dispatch)}
       >
         <div className="p-4">
