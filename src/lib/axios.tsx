@@ -90,7 +90,7 @@ api.interceptors.response.use(
         params.append("client_id", import.meta.env.VITE_CLIENT_ID);
         params.append("client_secret", "a1CrgMpknrBzYV4hRGTmcgcgS7TgDT9S");
         params.append("grant_type", import.meta.env.VITE_REFRESH_TOKEN);
-        params.append("refresh_token", refreshToken);
+        params.append("token", refreshToken);
 
         const response = await axios.post(
           `${import.meta.env.VITE_BASE_URL}auth/${

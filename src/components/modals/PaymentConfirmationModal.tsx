@@ -16,12 +16,9 @@ type Prop = {
 };
 
 const PaymentConfirmationModal = ({
-  // toggleModal,
-  // status,
   createAppointment,
   transactionID,
   serviceFee,
-  customerEmail,
 }: Prop) => {
   const { selectedDate, timeSlot, doctorId } = useAppSelector(
     (state: RootState) => state.schedule
@@ -49,9 +46,9 @@ const PaymentConfirmationModal = ({
     const formData = {
       doctorName: doctorData?.data?.firstname,
       appointmentDateTime: combineDateAndTimeToISO(selectedDate, startTime),
-      doctorPricing: serviceFee,
+      doctorPricing: doctorData?.data?.pricing,
       currency: "NGN",
-      patientEmail: customerEmail,
+      patientEmail: userObject?.email,
       patientName: userObject?.username,
     };
     // console.log(formData);

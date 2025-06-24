@@ -37,7 +37,7 @@ import { ReviewPage } from "../components/ui/ReviewPage";
 const SingleDoctor = () => {
   const { id } = useParams();
   const [modal, setModal] = useState(false);
-  const userType = useSelector((state: RootState) => state.auth.userType);
+  const { userType } = useSelector((state: RootState) => state.auth);
 
   const { data: singleDoctorData, isLoading: singleDoctorDataIsLoading } =
     useGetSingleDoctorData(userType === "patient", id || "");
@@ -50,7 +50,7 @@ const SingleDoctor = () => {
   const toggleModal = () => {
     setModal(!modal);
   };
-  console.log(reviewsData);
+
   const scheduleData = {
     ...doctorAvailableSessions?.data,
     date: doctorAvailableSessions?.date,
