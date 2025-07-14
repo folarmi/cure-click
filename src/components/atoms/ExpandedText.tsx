@@ -1,14 +1,16 @@
 import { useState, useRef, useEffect } from "react";
 
+type Prop = {
+  text: string;
+  maxLines?: number;
+  maxCharsPreview?: number;
+};
+
 const ExpandableText = ({
   text,
   maxLines = 3,
   maxCharsPreview = 150,
-}: {
-  text: string;
-  maxLines: number;
-  maxCharsPreview: number;
-}) => {
+}: Prop) => {
   const [expanded, setExpanded] = useState(false);
   const [needsExpand, setNeedsExpand] = useState(false);
   const textRef = useRef(null);
@@ -31,7 +33,7 @@ const ExpandableText = ({
     <div className="max-w-[500px]">
       <div
         ref={textRef}
-        className={`text-iris12 whitespace-pre-wrap break-words ${
+        className={`text-gray11 font-normal text-sm whitespace-pre-wrap break-words ${
           !expanded ? "line-clamp-3" : ""
         }`}
         style={{

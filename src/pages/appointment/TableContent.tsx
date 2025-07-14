@@ -137,24 +137,15 @@ Prop) => {
         const summaryText = info.row.original?.topic;
         return (
           <Box>
-            {/* <Text
-              size="3"
-              className="text-iris12 whitespace-pre-wrap w-[500px]"
+            <Text
+              size="2"
+              className="text-iris_12 text-base whitespace-pre-wrap"
               weight="medium"
               as="p"
             >
-              {info.getValue()}
-            </Text> */}
-            <ExpandableText text={info.getValue()} />
-
-            {/* <Text
-              size="2"
-              className="text-gray11 whitespace-pre-wrap"
-              weight="regular"
-              as="p"
-            >
               {summaryText}
-            </Text> */}
+            </Text>
+            <ExpandableText text={info.getValue()} />
           </Box>
         );
       },
