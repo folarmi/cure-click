@@ -897,3 +897,18 @@ export const tabItems = [
   { label: "Cancelled Appointments", value: "CANCELLED" },
   { label: "Rescheduled", value: "RESCHEDULED", onlyFor: "doctor" },
 ];
+
+export const calendarSwitch = [
+  {
+    id: 1,
+    name: "week",
+  },
+  {
+    id: 2,
+    name: "month",
+  },
+  {
+    id: 3,
+    name: "day",
+  },
+];

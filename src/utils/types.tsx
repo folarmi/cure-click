@@ -279,3 +279,5 @@ export const appointmentStatusLabels: any = {
   COMPLETED: "Completed",
   PENDING: "Pending",
 };
+
+export type CalendarView = "month" | "week" | "day";

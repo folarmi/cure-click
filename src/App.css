@@ -150,3 +150,30 @@
     #4b5563 100%
   );
 }
+
+/* Add top border to first row */
+.rbc-month-row:first-child {
+  border-top: 1px solid #dcdcdc !important;
+}
+/* Add left border to first column */
+.rbc-month-row {
+  border-left: 1px solid #dcdcdc !important;
+}
+
+.rbc-month-view .rbc-month-row:nth-of-type(2) .rbc-day-bg {
+  border-top: 1px solid #dcdcdc !important;
+}
+
+/* Maintain right and bottom borders for all cells */
+.rbc-day-bg {
+  border-right: 1px solid #dcdcdc !important;
+  border-bottom: 1px solid #dcdcdc !important;
+}
+
+.inter {
+  font-family: "Inter", sans-serif;
+}
+
+/* .rbc-off-range {
+  background-color: red;
+} */
