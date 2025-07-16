@@ -152,16 +152,9 @@
 }
 
 /* Add top border to first row */
-.rbc-month-row:first-child {
-  border-top: 1px solid #dcdcdc !important;
-}
-/* Add left border to first column */
+
 .rbc-month-row {
   border-left: 1px solid #dcdcdc !important;
-}
-
-.rbc-month-view .rbc-month-row:nth-of-type(2) .rbc-day-bg {
-  border-top: 1px solid #dcdcdc !important;
 }
 
 /* Maintain right and bottom borders for all cells */
@@ -174,6 +167,22 @@
   font-family: "Inter", sans-serif;
 }
 
-/* .rbc-off-range {
-  background-color: red;
-} */
+.rbc-time-view .rbc-row {
+  height: fit-content !important;
+  min-height: 20px !important;
+}
+
+.rbc-time-view .rbc-day-slot:hover {
+  background-color: #f5f5f5 !important;
+  transition: background-color 0.2s ease;
+}
+
+/* For individual time slots */
+.rbc-time-slot:hover {
+  background-color: #f0f7ff !important; /* Light blue */
+}
+
+.rbc-time-view .rbc-day-slot .rbc-time-slot:hover {
+  background-color: red !important;
+  transition: background-color 0.2s ease;
+}

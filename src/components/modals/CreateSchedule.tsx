@@ -1,4 +1,4 @@
-import { Flex, Text } from "@radix-ui/themes";
+import { Button, Flex, Switch, Text } from "@radix-ui/themes";
 import { BiX } from "react-icons/bi";
 import { CustomInput } from "../ui/CustomInput";
 import { useForm } from "react-hook-form";
@@ -9,12 +9,17 @@ type Prop = {
 };
 
 const CreateSchedule = ({ toggleAvailabilityModal }: Prop) => {
+  const [isSwitchEnabled, setIsSwitchEnabled] = useState(false);
   const { control } = useForm();
+
+  const handleSwitchChange = () => {
+    setIsSwitchEnabled((prevState) => !prevState);
+  };
 
   return (
     <div className="bg-white p-6 rounded-lg shadow-md w-[448px]">
       <Flex justify="between" align="center">
-        <Text weight="medium" size="3" className="text-gray12">
+        <Text size="4" className="text-gray12 font-semibold">
           Create Availability Schedule
         </Text>
         <BiX
@@ -44,6 +49,24 @@ const CreateSchedule = ({ toggleAvailabilityModal }: Prop) => {
           name="endTime"
           rules={{ required: "Date is required" }}
         />
+        <Flex gap="2" justify="between" align="center">
+          <p className="text-sm font-normal">Make Reoccuring</p>
+          <Switch
+            variant="soft"
+            className={`relative w-fit h-fit rounded-full transition-colors 
+        ${isSwitchEnabled ? "bg-accent_9" : "bg-gray-300"}`}
+            size="2"
+            checked={isSwitchEnabled}
+            onCheckedChange={handleSwitchChange}
+          />
+        </Flex>
+
+        <Button
+          size="3"
+          className=" bg-grass_9 font-medium text-lg mt-4 cursor-pointer"
+        >
+          Create Schedule
+        </Button>
       </form>
     </div>
   );

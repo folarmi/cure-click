@@ -24,6 +24,7 @@ export default {
         gray_10: "#838383",
         gray_11: "#646464",
         gray_12: "#202020",
+        gray_13: "#808080",
         alpha_3: "rgba(0, 71, 241, 0.07)",
         suc_alpha_3: "rgba(0, 164, 51, 0.1)",
         suc_alpha_11: "rgba(0, 113, 63, 0.87)",
