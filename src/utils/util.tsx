@@ -288,14 +288,24 @@ export const generateTimeSlots = (): TimeSlotOption[] => {
 
 export const timeSlots = generateTimeSlots();
 
+// export const calculateEndTime = (startTime: string): string => {
+//   if (!startTime) return "10:00:00";
+
+//   const [hours, minutes] = startTime.split(":").map(Number);
+//   const endHour = hours + 1;
+//   return `${endHour.toString().padStart(2, "0")}:${minutes
+//     .toString()
+//     .padStart(2, "0")}:00`;
+// };
+
 export const calculateEndTime = (startTime: string): string => {
-  if (!startTime) return "10:00:00";
+  if (!startTime) return "10:00"; // fallback
 
   const [hours, minutes] = startTime.split(":").map(Number);
-  const endHour = hours + 1;
+  const endHour = (hours + 1) % 24; // wrap around midnight
   return `${endHour.toString().padStart(2, "0")}:${minutes
     .toString()
-    .padStart(2, "0")}:00`;
+    .padStart(2, "0")}`;
 };
 
 export const getEndTimeOptions = (startTime: string): TimeSlotOption[] => {

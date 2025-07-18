@@ -281,3 +281,21 @@ export const appointmentStatusLabels: any = {
 };
 
 export type CalendarView = "month" | "week" | "day";
+
+export const formatTimeToDate = (timeString: any, baseDate = new Date()) => {
+  const [hours, minutes] = timeString.split(":").map(Number);
+
+  // Create new date from baseDate to avoid mutation
+  const dateWithTime = new Date(baseDate);
+  dateWithTime.setHours(hours, minutes, 0, 0);
+
+  return dateWithTime;
+};
+
+export function combineDateAndTimeUTC(dateString: string, timeString: string) {
+  // Combine into a single string first
+  const dateTimeString = `${dateString}T${timeString}:00Z`;
+
+  // Parse as UTC
+  return new Date(dateTimeString).toISOString();
+}

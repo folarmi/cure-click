@@ -3,11 +3,7 @@
 
 import { Calendar, DateHeaderProps } from "react-big-calendar";
 import { format, isSameDay } from "date-fns";
-import {
-  getTotalAvailableTimes,
-  localizer,
-  transformToCalendarEvents,
-} from "../../utils/calendarutil";
+import { localizer } from "../../utils/calendarutil";
 import "../../css/calendar-styles.css";
 import { useState } from "react";
 import { Box, Button, Text } from "@radix-ui/themes";
@@ -30,17 +26,19 @@ interface DoctorCalendarProps {
   customSubmit?: boolean;
   submitFunction?: (payload: any) => void;
   scheduleData: {
-    sessions: Array<{
-      publicId: string;
-      doctorPublicId: string;
-      dayOfTheWeek: string;
-      availableTimes: number;
-      localTimes: string[];
-      available: boolean;
-      timezone: string | null;
-    }>;
+    // sessions: Array<{
+    //   publicId: string;
+    //   doctorPublicId: string;
+    //   dayOfTheWeek: string;
+    //   availableTimes: number;
+    //   localTimes: string[];
+    //   available: boolean;
+    //   timezone: string | null;
+    // }>;
     recurring: boolean;
+    dateTimes: string[];
     date: string;
+    availableTimes: string;
   };
 }
 
@@ -58,6 +56,7 @@ const DoctorCalendar = ({
       monthOfTheYear: (currentMonthIndex + 1).toString(),
     },
   });
+
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
@@ -67,7 +66,20 @@ const DoctorCalendar = ({
   >();
   const [currentDate, setCurrentDate] = useState(new Date());
 
-  const events = transformToCalendarEvents(scheduleData);
+  // const events = transformToCalendarEvents(scheduleData);
+  // const events = [];
+  // console.log(scheduleData?.dateTimes);
+  const events = scheduleData?.dateTimes?.map((i: string, index: number) => {
+    const start = new Date(i);
+    const end = new Date(start.getTime() + 60 * 60 * 1000); // 1 hour duration
+
+    return {
+      id: index + 1,
+      // title: `Session ${index + 1}`, // Replace with real title if needed
+      start,
+      end,
+    };
+  });
 
   const handleMonthChange = (item: string) => {
     const selectedMonth = parseInt(item); // Get selected month
@@ -77,36 +89,71 @@ const DoctorCalendar = ({
   };
 
   // Check if a day has any events
-  const hasEventsOnDate = (date: Date) => {
-    return events.some((event) => {
-      if (event.resource.recurring) {
-        // For recurring events, check if the day of week matches
-        const dayNames = [
-          "Sunday",
-          "Monday",
-          "Tuesday",
-          "Wednesday",
-          "Thursday",
-          "Friday",
-          "Saturday",
-        ];
-        return dayNames[date.getDay()] === event.resource.dayOfTheWeek;
-      } else {
-        // For non-recurring events, do exact date match
-        const eventDate = new Date(event.start);
-        return (
-          eventDate.getFullYear() === date.getFullYear() &&
-          eventDate.getMonth() === date.getMonth() &&
-          eventDate.getDate() === date.getDate()
-        );
-      }
-    });
-  };
+  // const hasEventsOnDate = (date: Date) => {
+  //   return events.some((event) => {
+  //     if (event.resource.recurring) {
+  //       // For recurring events, check if the day of week matches
+  //       const dayNames = [
+  //         "Sunday",
+  //         "Monday",
+  //         "Tuesday",
+  //         "Wednesday",
+  //         "Thursday",
+  //         "Friday",
+  //         "Saturday",
+  //       ];
+  //       return dayNames[date.getDay()] === event.resource.dayOfTheWeek;
+  //     } else {
+  //       // For non-recurring events, do exact date match
+  //       const eventDate = new Date(event.start);
+  //       return (
+  //         eventDate.getFullYear() === date.getFullYear() &&
+  //         eventDate.getMonth() === date.getMonth() &&
+  //         eventDate.getDate() === date.getDate()
+  //       );
+  //     }
+  //   });
+  // };
+
+  // const CustomDateHeader = ({ date }: DateHeaderProps) => {
+  //   const hasEvents = hasEventsOnDate(date);
+  //   const isSelected = selectedDate && isSameDay(date, selectedDate);
+  //   const isToday = isSameDay(date, new Date());
+
+  //   const handleClick = (e: React.MouseEvent) => {
+  //     e.stopPropagation();
+  //     setSelectedDate(date);
+  //     handleSelectedDay(date);
+  //   };
+
+  //   return (
+  //     <div className="rbc-date-cell" onClick={handleClick}>
+  //       <button
+  //         type="button"
+  //         className={`rbc-button-link
+  //           ${hasEvents ? "date-has-events" : "date-no-events"}
+  //           ${isToday ? "date-today" : ""}
+  //           ${isSelected ? "date-selected" : ""}`}
+  //       >
+  //         {/* {label} */}
+  //         {format(date, "d")}
+  //       </button>
+  //     </div>
+  //   );
+  // };
 
   const CustomDateHeader = ({ date }: DateHeaderProps) => {
+    // Updated hasEventsOnDate function for your new data structure
+    const hasEventsOnDate = (date: Date) => {
+      if (!scheduleData?.dateTimes) return false;
+
+      const dateStr = format(date, "yyyy-MM-dd");
+      return scheduleData?.dateTimes.some((dateTime: string) => {
+        return dateTime.startsWith(dateStr);
+      });
+    };
+
     const hasEvents = hasEventsOnDate(date);
-    // const isCurrentMonth =
-    //   date.getMonth() === new Date(scheduleData?.date).getMonth();
     const isSelected = selectedDate && isSameDay(date, selectedDate);
     const isToday = isSameDay(date, new Date());
 
@@ -121,13 +168,13 @@ const DoctorCalendar = ({
         <button
           type="button"
           className={`rbc-button-link 
-            ${hasEvents ? "date-has-events" : "date-no-events"} 
-            ${isToday ? "date-today" : ""}
-            ${isSelected ? "date-selected" : ""}`}
+          ${hasEvents ? "date-has-events" : "date-no-events"} 
+          ${isToday ? "date-today" : ""}
+          ${isSelected ? "date-selected" : ""}`}
         >
-          {/* {label} */}
           {format(date, "d")}
         </button>
+        {hasEvents && <div className="event-indicator" />}
       </div>
     );
   };
@@ -194,95 +241,131 @@ const DoctorCalendar = ({
     }
   };
 
-  const dayMap: Record<string, string> = {
-    Sunday: "SUNDAY",
-    Monday: "MONDAY",
-    Tuesday: "TUESDAY",
-    Wednesday: "WEDNESDAY",
-    Thursday: "THURSDAY",
-    Friday: "FRIDAY",
-    Saturday: "SATURDAY",
-  };
+  // const handleSelectedDay = (day: Date) => {
+  //   // 🧭 Get the schedule's base date (start of the week)
+  //   const baseDate = new Date(scheduleData.date);
+  //   const baseWeekStart = new Date(baseDate);
+  //   baseWeekStart.setDate(baseDate.getDate() - baseDate.getDay()); // Sunday of that week
+
+  //   const baseWeekEnd = new Date(baseWeekStart);
+  //   baseWeekEnd.setDate(baseWeekStart.getDate() + 6); // Saturday of that week
+
+  //   const today = new Date();
+  //   today.setHours(0, 0, 0, 0); // strip time to compare only dates
+
+  //   // Disallow booking in the past regardless of recurrence
+  //   if (day < today) {
+  //     toast.warn("Selected date is in the past.");
+  //     setAvailableTimes([]);
+  //     return;
+  //   }
+
+  //   // For non-recurring schedules, also check the doctor's availability window
+  //   if (!scheduleData.recurring) {
+  //     // if (day < baseWeekStart || day > baseWeekEnd) {
+  //     //   toast.warn("Selected date is outside of doctor's schedule.");
+  //     //   setAvailableTimes([]);
+  //     //   return;
+  //     // }
+  //     // Normalize all dates to 00:00:00 for accurate comparison
+  //     const dayOnly = new Date(day);
+  //     dayOnly.setHours(0, 0, 0, 0);
+
+  //     const weekStartOnly = new Date(baseWeekStart);
+  //     weekStartOnly.setHours(0, 0, 0, 0);
+
+  //     const weekEndOnly = new Date(baseWeekEnd);
+  //     weekEndOnly.setHours(0, 0, 0, 0);
+
+  //     if (dayOnly < weekStartOnly || dayOnly > weekEndOnly) {
+  //       toast.warn("Selected date is outside of doctor's schedule.");
+  //       setAvailableTimes([]);
+  //       return;
+  //     }
+  //   }
+  //   const dayOfWeek = day.toLocaleDateString("en-US", { weekday: "long" });
+  //   const backendDay = dayMap[dayOfWeek];
+
+  //   const matched = scheduleData?.sessions.find(
+  //     (item: any) => item.dayOfTheWeek === backendDay
+  //   );
+
+  //   if (!matched?.available) {
+  //     toast.warn("Doctor isn't available");
+  //     return;
+  //   }
+
+  //   const formattedTimes =
+  //     matched?.localTimes.map((time: string) => {
+  //       const [hours, minutes] = time.split(":").map(Number);
+  //       const start = new Date();
+  //       start.setHours(hours, minutes);
+
+  //       const end = new Date(start);
+  //       end.setHours(end.getHours() + 1); // 1-hour slot
+
+  //       const startTime = start.toLocaleTimeString([], {
+  //         hour: "numeric",
+  //         minute: "2-digit",
+  //         hour12: true,
+  //       });
+
+  //       const endTime = end.toLocaleTimeString([], {
+  //         hour: "numeric",
+  //         minute: "2-digit",
+  //         hour12: true,
+  //       });
+
+  //       return { timeSlot: `${startTime} - ${endTime}` };
+  //     }) ?? [];
+
+  //   setAvailableTimes(formattedTimes);
+  // };
 
   const handleSelectedDay = (day: Date) => {
-    // 🧭 Get the schedule's base date (start of the week)
-    const baseDate = new Date(scheduleData.date);
-    const baseWeekStart = new Date(baseDate);
-    baseWeekStart.setDate(baseDate.getDate() - baseDate.getDay()); // Sunday of that week
-
-    const baseWeekEnd = new Date(baseWeekStart);
-    baseWeekEnd.setDate(baseWeekStart.getDate() + 6); // Saturday of that week
-
     const today = new Date();
     today.setHours(0, 0, 0, 0); // strip time to compare only dates
 
-    // Disallow booking in the past regardless of recurrence
+    // Disallow booking in the past
     if (day < today) {
       toast.warn("Selected date is in the past.");
       setAvailableTimes([]);
       return;
     }
 
-    // For non-recurring schedules, also check the doctor's availability window
-    if (!scheduleData.recurring) {
-      // if (day < baseWeekStart || day > baseWeekEnd) {
-      //   toast.warn("Selected date is outside of doctor's schedule.");
-      //   setAvailableTimes([]);
-      //   return;
-      // }
-      // Normalize all dates to 00:00:00 for accurate comparison
-      const dayOnly = new Date(day);
-      dayOnly.setHours(0, 0, 0, 0);
+    // Filter available times for the selected day
+    const dayStr = format(day, "yyyy-MM-dd");
+    const dayTimes =
+      scheduleData?.dateTimes
+        ?.filter((dateTime: string) => dateTime.startsWith(dayStr))
+        ?.map((dateTime: string) => {
+          const time = new Date(dateTime);
+          const endTime = new Date(time.getTime() + 60 * 60 * 1000); // Add 1 hour
 
-      const weekStartOnly = new Date(baseWeekStart);
-      weekStartOnly.setHours(0, 0, 0, 0);
+          const startTimeStr = time.toLocaleTimeString([], {
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true,
+          });
 
-      const weekEndOnly = new Date(baseWeekEnd);
-      weekEndOnly.setHours(0, 0, 0, 0);
+          const endTimeStr = endTime.toLocaleTimeString([], {
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true,
+          });
 
-      if (dayOnly < weekStartOnly || dayOnly > weekEndOnly) {
-        toast.warn("Selected date is outside of doctor's schedule.");
-        setAvailableTimes([]);
-        return;
-      }
-    }
-    const dayOfWeek = day.toLocaleDateString("en-US", { weekday: "long" });
-    const backendDay = dayMap[dayOfWeek];
+          return {
+            timeSlot: `${startTimeStr} - ${endTimeStr}`,
+            start: time,
+            end: endTime,
+          };
+        }) ?? [];
 
-    const matched = scheduleData?.sessions.find(
-      (item: any) => item.dayOfTheWeek === backendDay
-    );
-
-    if (!matched?.available) {
-      toast.warn("Doctor isn't available");
-      return;
+    if (dayTimes.length === 0) {
+      toast.warn("No available sessions for selected date");
     }
 
-    const formattedTimes =
-      matched?.localTimes.map((time: string) => {
-        const [hours, minutes] = time.split(":").map(Number);
-        const start = new Date();
-        start.setHours(hours, minutes);
-
-        const end = new Date(start);
-        end.setHours(end.getHours() + 1); // 1-hour slot
-
-        const startTime = start.toLocaleTimeString([], {
-          hour: "numeric",
-          minute: "2-digit",
-          hour12: true,
-        });
-
-        const endTime = end.toLocaleTimeString([], {
-          hour: "numeric",
-          minute: "2-digit",
-          hour12: true,
-        });
-
-        return { timeSlot: `${startTime} - ${endTime}` };
-      }) ?? [];
-
-    setAvailableTimes(formattedTimes);
+    setAvailableTimes(dayTimes);
   };
 
   return (
@@ -305,8 +388,7 @@ const DoctorCalendar = ({
               weight="medium"
               className="text-gray12  whitespace-nowrap pb-4"
             >
-              Availability ({getTotalAvailableTimes(scheduleData?.sessions)}{" "}
-              Available Sessions )
+              Availability ({scheduleData?.availableTimes} Available Sessions )
             </Text>
           </>
         )}

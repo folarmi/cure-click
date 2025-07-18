@@ -37,6 +37,7 @@
     "react-router-dom": "^6.27.0",
     "react-select": "^5.10.1",
     "react-select-country-list": "^2.2.3",
+    "react-time-picker": "^7.0.0",
     "react-toastify": "^11.0.5",
     "redux-persist": "^6.0.0",
     "swiper": "^11.2.1",

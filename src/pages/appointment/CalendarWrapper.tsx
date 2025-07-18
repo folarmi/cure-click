@@ -7,10 +7,7 @@ import {
   useState,
 } from "react";
 import { CalendarFormValues, CalendarView } from "../../utils/types";
-import {
-  useGetDoctorAvailableSessions,
-  useGetDoctorProfile,
-} from "../../lib/apiCalls";
+import { useGetDoctorAvailableSessions } from "../../lib/apiCalls";
 import { Loader } from "../../components/ui/Loader";
 import { transformScheduleToFormDefaults } from "../../utils/util";
 
@@ -28,6 +25,8 @@ import leftArrow from "../../assets/icons/leftArrow.svg";
 import { Button } from "@radix-ui/themes";
 import Modal from "../../components/ui/Modal";
 import { CreateSchedule } from "../../components/modals/CreateSchedule";
+import { RootState } from "../../lib/store";
+import { useAppSelector } from "../../lib/hook";
 
 const locales = {
   "en-US": enUS,
@@ -41,34 +40,29 @@ const localizer = dateFnsLocalizer({
   locales,
 });
 
-const sessionsPerDay: Record<string, number> = {
-  "2025-08-06": 0,
+type TimeSlotWrapperProps = {
+  children?: React.ReactNode;
+  value?: Date;
+  resource?: any;
 };
 
-function getDateKey(date: Date): string {
-  return date.toISOString().split("T")[0];
-}
-
 const CalendarWrapper = () => {
-  const [currentDate, setCurrentDate] = useState(new Date(2025, 6));
+  const [currentDate, setCurrentDate] = useState(new Date());
   const [calendarView, setCalendarView] = useState<CalendarView>("week");
   const [createAvailability, setCreateAvailability] = useState(false);
+  const { publicId } = useAppSelector((state: RootState) => state.auth);
 
   const toggleAvailabilityModal = () => {
     setCreateAvailability(!createAvailability);
   };
 
-  const { data: doctorProfile, isLoading: doctorProfileIsLoading } =
-    useGetDoctorProfile();
   const {
     data: doctorAvailableSessions,
     isLoading: doctorAvailableSessionsIsLoading,
-  } = useGetDoctorAvailableSessions(doctorProfile?.data?.publicId);
+  } = useGetDoctorAvailableSessions(publicId);
 
   const { getValues, reset } = useForm<CalendarFormValues>({
-    defaultValues: transformScheduleToFormDefaults(
-      doctorAvailableSessions?.data?.sessions ?? []
-    ),
+    defaultValues: {},
   });
 
   const getValuesRef = useRef(getValues);
@@ -120,91 +114,18 @@ const CalendarWrapper = () => {
     setCurrentDate(newDate);
   };
 
-  // const renderDateCell = (date: Date) => {
-  //   const key = getDateKey(date);
-  //   const sessionCount = sessionsPerDay[key] ?? 73;
-  //   const isZero = sessionCount === 0;
-  //   const isCurrentMonth =
-  //     date.getMonth() === currentDate.getMonth() &&
-  //     date.getFullYear() === currentDate.getFullYear();
-
-  //   return (
-  //     <div
-  //       className={`h-full w-full flex flex-col items-end justify-center cursor-pointer border-b border-r border-[#dcdcdc] ${
-  //         !isCurrentMonth ? "bg-[#F3F3F3]" : ""
-  //       }`}
-  //       onClick={() =>
-  //         alert(`${sessionCount} sessions on ${format(date, "PPP")}`)
-  //       }
-  //     >
-  //       <div
-  //         className={`flex items-center border border-soft_200 rounded-md px-2 py-1 mr-2 ${
-  //           !isCurrentMonth ? "opacity-70" : ""
-  //         }`}
-  //       >
-  //         <div
-  //           className={`w-2 h-2 rounded-full mr-1 ${
-  //             isZero ? "bg-red-500" : "bg-green-500"
-  //           }`}
-  //         />
-  //         <span className="text-xs text-sub_500 font-medium inter">
-  //           {sessionCount} Sessions
-  //         </span>
-  //       </div>
-  //     </div>
-  //   );
-  // };
-
-  // const renderDateCell = (date: Date) => {
-  //   const key = getDateKey(date);
-  //   const sessionCount = sessionsPerDay[key] ?? 73;
-  //   const isZero = sessionCount === 0;
-  //   const isCurrentMonth =
-  //     date.getMonth() === currentDate.getMonth() &&
-  //     date.getFullYear() === currentDate.getFullYear();
-  //   const isMonthView = calendarView === "month";
-
-  //   // Only calculate date comparisons for month view
-  //   const today = new Date();
-  //   const isBeforeToday =
-  //     isMonthView &&
-  //     date < new Date(today.getFullYear(), today.getMonth(), today.getDate());
-
-  //   return (
-  //     <div
-  //       className={`
-  //       h-full w-full flex flex-col items-end justify-center cursor-pointer
-  //       border-b border-r border-[#dcdcdc]
-  //       ${!isCurrentMonth && isMonthView ? "bg-[#F3F3F3]" : ""}
-  //       ${isBeforeToday ? "text-gray-400" : "text-gray-800"}
-  //     `}
-  //       onClick={() =>
-  //         alert(`${sessionCount} sessions on ${format(date, "PPP")}`)
-  //       }
-  //     >
-  //       {isMonthView && ( // Only show session count in month view
-  //         <div
-  //           className={`flex items-center border border-soft_200 rounded-md px-2 py-1 mr-2 ${
-  //             !isCurrentMonth ? "opacity-70" : ""
-  //           }`}
-  //         >
-  //           <div
-  //             className={`w-2 h-2 rounded-full mr-1 ${
-  //               isZero ? "bg-red-500" : "bg-green-500"
-  //             }`}
-  //           />
-  //           <span className="text-xs text-sub_500 font-medium inter">
-  //             {sessionCount} Sessions
-  //           </span>
-  //         </div>
-  //       )}
-  //     </div>
-  //   );
-  // };
+  const sessionsPerDay = doctorAvailableSessions?.data?.dateTimes.reduce(
+    (acc: Record<string, number>, dt: string | number | Date) => {
+      const dateKey = format(new Date(dt), "yyyy-MM-dd");
+      acc[dateKey] = (acc[dateKey] || 0) + 1;
+      return acc;
+    },
+    {}
+  );
 
   const renderDateCell = (date: Date) => {
-    const key = getDateKey(date);
-    const sessionCount = sessionsPerDay[key] ?? 73;
+    const key = format(date, "yyyy-MM-dd");
+    const sessionCount = sessionsPerDay[key] ?? 0;
     const isZero = sessionCount === 0;
     const isCurrentMonth =
       date.getMonth() === currentDate.getMonth() &&
@@ -241,7 +162,7 @@ const CalendarWrapper = () => {
         {/* Month View - Session Count */}
         {isMonthView && (
           <div
-            className={`flex items-center border border-soft_200 rounded-md px-2 py-1 mr-2 ${
+            className={`flex flex-wrap items-center border border-soft_200 rounded-md px-2 py-1 mr-2 mt-2 ${
               !isCurrentMonth ? "opacity-70" : ""
             }`}
           >
@@ -250,8 +171,8 @@ const CalendarWrapper = () => {
                 isZero ? "bg-red-500" : "bg-green-500"
               }`}
             />
-            <span className="text-xs text-sub_500 font-medium inter">
-              {sessionCount} Sessions
+            <span className="text-xs text-sub_500 font-medium inter ">
+              {sessionCount} Session{sessionCount > 1 ? "s" : ""}
             </span>
           </div>
         )}
@@ -291,14 +212,104 @@ const CalendarWrapper = () => {
     };
   }
 
+  const eventStyleGetter = () => {
+    const isMonthView = calendarView === "month";
+
+    return {
+      style: {
+        backgroundColor: isMonthView ? "transparent" : "#4CAF50",
+        border: "none",
+        color: isMonthView ? "transparent" : "#065f46",
+        borderRadius: isMonthView ? "0" : "0",
+        padding: isMonthView ? "0" : "2px 8px",
+        boxShadow: isMonthView ? "none" : undefined,
+        height: isMonthView ? "4px" : "auto",
+        minHeight: isMonthView ? "4px" : undefined,
+      },
+    };
+  };
+  // Create a custom TimeSlotWrapper to highlight busy times
+  const TimeSlotWrapper: React.FC<TimeSlotWrapperProps> = ({
+    children,
+    value,
+  }) => {
+    const hasSession = events?.some((event: any) => {
+      if (!value) return false;
+
+      const slotStart = value;
+      console.log(slotStart);
+      const slotEnd =
+        slotStart && new Date(slotStart.getTime() + 60 * 60 * 1000); // 30 min slots
+
+      return (
+        (event.start < slotEnd && event.end > slotStart) || // Session overlaps with time slot
+        (event.start >= slotStart && event.start < slotEnd) // Session starts within time slot
+      );
+    });
+
+    return (
+      <div
+        className="rbc-time-slot"
+        style={{
+          backgroundColor: hasSession ? "rgba(0, 153, 0, 0.04)" : "transparent",
+          position: "relative",
+        }}
+      >
+        {children}
+        {/* {hasSession && (
+          <div
+            style={{
+              position: "absolute",
+              bottom: 0,
+              left: 0,
+              right: 0,
+              // height: "2px",
+              // backgroundColor: "rgba(0, 153, 0, 0.04)",
+              backgroundColor: "red",
+            }}
+          />
+        )} */}
+      </div>
+    );
+  };
+
   const CustomHeader = () => {
     // Return empty fragment to completely disable headers
     return <></>;
   };
 
+  const CustomEvent = () => {
+    return null; // Completely removes event rendering
+  };
+
+  const events = doctorAvailableSessions?.data?.dateTimes.map(
+    (i: string, index: number) => {
+      const start = new Date(i);
+      const end = new Date(start.getTime() + 60 * 60 * 1000); // 1 hour duration
+
+      return {
+        id: index + 1,
+        // title: `Session ${index + 1}`, // Replace with real title if needed
+        start,
+        end,
+      };
+    }
+  );
+
+  // Time gutter for weekly view
+  const formats = {
+    timeGutterFormat: (date: Date, culture?: string, localizer?: any) => {
+      const minutes = date.getMinutes();
+      // Only show label for full hours (0 minutes)
+      return minutes === 0 ? localizer.format(date, "ha", culture) : "";
+    },
+    // Keep your existing formats
+    // ...yourExistingFormats,
+  };
+
   return (
     <>
-      {doctorAvailableSessionsIsLoading || doctorProfileIsLoading ? (
+      {doctorAvailableSessionsIsLoading ? (
         <Loader />
       ) : (
         <DashboardLayout ifHeader={false}>
@@ -356,22 +367,34 @@ const CalendarWrapper = () => {
                 />
               </div>
 
-              <div className="h-[700px] ">
+              <div className="min-h-screen">
                 <Calendar
                   localizer={localizer}
                   date={currentDate}
                   onNavigate={setCurrentDate}
-                  events={[]}
+                  events={events}
                   views={["month", "week", "day"]}
                   onView={(view: any) => setCalendarView(view)}
                   defaultView="month"
                   view={calendarView}
                   toolbar={false}
+                  eventPropGetter={eventStyleGetter}
                   components={{
                     dateCellWrapper: ({ value }) => renderDateCell(value),
                     header: CustomHeader,
+                    event: CustomEvent,
+                    timeSlotWrapper: TimeSlotWrapper,
                   }}
+                  // formats={{
+                  //   timeGutterFormat: "ha",
+
+                  // }}
                   dayPropGetter={(date) => getDayStyles(date, currentDate)}
+                  formats={formats}
+                  // min={new Date(0, 0, 0, 8, 0, 0)} // 8:00 AM start time
+                  // max={new Date(0, 0, 0, 20, 0, 0)} // 8:00 PM end time
+                  step={30} // This sets the 30-minute intervals
+                  timeslots={2} // This divides each hour into 2 slots (30 minutes each)
                 />
               </div>
             </div>

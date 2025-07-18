@@ -151,8 +151,11 @@
   );
 }
 
-/* Add top border to first row */
+.inter {
+  font-family: "Inter", sans-serif;
+}
 
+/* RBC Styles start here */
 .rbc-month-row {
   border-left: 1px solid #dcdcdc !important;
 }
@@ -163,19 +166,15 @@
   border-bottom: 1px solid #dcdcdc !important;
 }
 
-.inter {
-  font-family: "Inter", sans-serif;
-}
-
 .rbc-time-view .rbc-row {
   height: fit-content !important;
   min-height: 20px !important;
 }
 
-.rbc-time-view .rbc-day-slot:hover {
+/* .rbc-time-view .rbc-day-slot:hover {
   background-color: #f5f5f5 !important;
   transition: background-color 0.2s ease;
-}
+} */
 
 /* For individual time slots */
 .rbc-time-slot:hover {
@@ -185,4 +184,25 @@
 .rbc-time-view .rbc-day-slot .rbc-time-slot:hover {
   background-color: red !important;
   transition: background-color 0.2s ease;
+}
+
+.rbc-time-gutter .rbc-timeslot-group {
+  min-height: 40px; /* Adjust based on your preferred row height */
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.rbc-time-gutter .rbc-timeslot-group:nth-child(odd) {
+  border-bottom: 1px solid #e0e0e0; /* Slightly darker line for hour marks */
+}
+
+.rbc-time-slot {
+  min-height: 66px !important;
+}
+
+.rbc-day-slot .rbc-time-slot:nth-child(even) {
+  border-top: 1px solid #dcdcdc !important;
+}
+
+.rbc-event {
+  display: none !important;
 }

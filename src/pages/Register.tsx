@@ -14,11 +14,14 @@ const Register = () => {
 
   const { control, handleSubmit } = useForm();
   const navigate = useNavigate();
-
+  // https://61405tjp-8443.uks1.devtunnels.ms/appointment/api/doctors/create-account?verificationMethod=jwt
   const registerMutation = useCustomMutation({
     endpoint: `appointment/api/${
       userType === "patient" ? "patients" : "doctors"
-    }/create-account`,
+    }/create-account?verificationMethod=jwt`,
+    // endpoint: `appointment/api/${
+    //   userType === "patient" ? "patients" : "doctors"
+    // }/create-account`,
     successMessage: () => "Registration successful!",
     errorMessage: (error: any) => error?.response?.data?.remark,
     onSuccessCallback: () => {

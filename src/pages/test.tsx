@@ -137,3 +137,23 @@ export const single = {
   recurring: false,
   date: "2025-04-30T21:37:19.3762636",
 };
+
+// Previous calendar
+/* eslint-disable react-hooks/exhaustive-deps */
+/* eslint-disable @typescript-eslint/no-unused-expressions */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
+// 	•	August 1
+// 	•	August 2
+// 	•	August 3
+// 	•	August 10
+// 	•	August 17
+// 	•	August 24
+
+// ⸻
+
+// 🗓 July Dates:
+// 	•	July 18
+// 	•	July 22
+// 	•	July 23
+// 	•	July 24 (×2 — appears twice)

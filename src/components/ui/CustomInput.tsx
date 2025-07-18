@@ -18,6 +18,7 @@ interface CustomInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   rightIcon?: React.ReactNode;
   ifRightIcon?: boolean;
   disabled?: boolean;
+  onValueChange?: (value: string) => void;
 }
 
 const CustomInput: React.FC<CustomInputProps> = ({
@@ -33,6 +34,7 @@ const CustomInput: React.FC<CustomInputProps> = ({
   ifRightIcon,
   type,
   disabled = false,
+  onValueChange,
   ...props
 }) => {
   const {
@@ -54,6 +56,8 @@ const CustomInput: React.FC<CustomInputProps> = ({
     const value = e?.target?.value;
     const parsedValue = onlyNumbers ? value?.replace(/\D/g, "") : value;
     field.onChange(parsedValue);
+
+    onValueChange?.(parsedValue);
   };
 
   return (
