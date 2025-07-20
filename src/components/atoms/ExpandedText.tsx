@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useRef, useEffect } from "react";
 
 type Prop = {
@@ -13,7 +14,7 @@ const ExpandableText = ({
 }: Prop) => {
   const [expanded, setExpanded] = useState(false);
   const [needsExpand, setNeedsExpand] = useState(false);
-  const textRef = useRef(null);
+  const textRef = useRef<any>(null);
 
   useEffect(() => {
     if (textRef.current) {
