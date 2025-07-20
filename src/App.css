@@ -206,3 +206,13 @@
 .rbc-event {
   display: none !important;
 }
+
+/* Prevent highlighting in time gutter */
+.rbc-time-gutter .rbc-time-slot {
+  background-color: transparent !important;
+}
+
+/* Remove indicator line in time gutter */
+.rbc-time-gutter .session-indicator {
+  display: none !important;
+}

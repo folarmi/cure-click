@@ -27,6 +27,7 @@ import Modal from "../../components/ui/Modal";
 import { CreateSchedule } from "../../components/modals/CreateSchedule";
 import { RootState } from "../../lib/store";
 import { useAppSelector } from "../../lib/hook";
+import { sampleSessions } from "../test";
 
 const locales = {
   "en-US": enUS,
@@ -48,6 +49,7 @@ type TimeSlotWrapperProps = {
 
 const CalendarWrapper = () => {
   const [currentDate, setCurrentDate] = useState(new Date());
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [calendarView, setCalendarView] = useState<CalendarView>("week");
   const [createAvailability, setCreateAvailability] = useState(false);
   const { publicId } = useAppSelector((state: RootState) => state.auth);
@@ -114,7 +116,8 @@ const CalendarWrapper = () => {
     setCurrentDate(newDate);
   };
 
-  const sessionsPerDay = doctorAvailableSessions?.data?.dateTimes.reduce(
+  // const sessionsPerDay = doctorAvailableSessions?.data?.dateTimes.reduce(
+  const sessionsPerDay = sampleSessions?.reduce(
     (acc: Record<string, number>, dt: string | number | Date) => {
       const dateKey = format(new Date(dt), "yyyy-MM-dd");
       acc[dateKey] = (acc[dateKey] || 0) + 1;
@@ -125,11 +128,11 @@ const CalendarWrapper = () => {
 
   const renderDateCell = (date: Date) => {
     const key = format(date, "yyyy-MM-dd");
-    const sessionCount = sessionsPerDay[key] ?? 0;
+    const sessionCount = sessionsPerDay?.[key] ?? 0;
     const isZero = sessionCount === 0;
     const isCurrentMonth =
-      date.getMonth() === currentDate.getMonth() &&
-      date.getFullYear() === currentDate.getFullYear();
+      date?.getMonth() === currentDate.getMonth() &&
+      date?.getFullYear() === currentDate.getFullYear();
     const isMonthView = calendarView === "month";
     const isWeekView = calendarView === "week";
     const isDayView = calendarView === "day";
@@ -145,9 +148,10 @@ const CalendarWrapper = () => {
         border-b border-r border-[#dcdcdc]
         ${!isCurrentMonth && isMonthView ? "bg-[#F3F3F3]" : ""}
       `}
-        onClick={() =>
-          alert(`${sessionCount} sessions on ${format(date, "PPP")}`)
-        }
+        onClick={() => {
+          toggleAvailabilityModal();
+          setSelectedDate(date);
+        }}
       >
         {/* Week View - Date + Day */}
         {isWeekView && (
@@ -228,47 +232,60 @@ const CalendarWrapper = () => {
       },
     };
   };
+
   // Create a custom TimeSlotWrapper to highlight busy times
+
   const TimeSlotWrapper: React.FC<TimeSlotWrapperProps> = ({
     children,
     value,
   }) => {
-    const hasSession = events?.some((event: any) => {
-      if (!value) return false;
+    // Ensure we have a valid time slot value
+    if (!value) return <div className="rbc-time-slot">{children}</div>;
 
-      const slotStart = value;
-      console.log(slotStart);
-      const slotEnd =
-        slotStart && new Date(slotStart.getTime() + 60 * 60 * 1000); // 30 min slots
+    // Check if any 1-hour session includes this time slot
+    const hasSession = events?.some((event) => {
+      const eventStart = event?.start;
+      const eventEnd = new Date(eventStart?.getTime() + 60 * 60 * 1000); // Exactly 1 hour later
 
-      return (
-        (event.start < slotEnd && event.end > slotStart) || // Session overlaps with time slot
-        (event.start >= slotStart && event.start < slotEnd) // Session starts within time slot
-      );
+      // Is this time slot within any event's 1-hour block?
+      return value >= eventStart && value < eventEnd;
     });
+
+    const handleClick = (e: React.MouseEvent) => {
+      e.preventDefault(); // Add this
+      e.stopPropagation();
+      console.log("TimeSlot clicked", value);
+      if (value) {
+        toggleAvailabilityModal();
+        setSelectedDate(value);
+      }
+    };
 
     return (
       <div
         className="rbc-time-slot"
+        onClick={handleClick}
+        // onClick={() => console.log("test")}
         style={{
-          backgroundColor: hasSession ? "rgba(0, 153, 0, 0.04)" : "transparent",
+          backgroundColor: hasSession
+            ? "rgba(76, 175, 80, 0.1)"
+            : "transparent",
           position: "relative",
         }}
       >
         {children}
-        {/* {hasSession && (
+        {hasSession && (
           <div
+            // className="session-indicator"
             style={{
               position: "absolute",
               bottom: 0,
               left: 0,
               right: 0,
-              // height: "2px",
-              // backgroundColor: "rgba(0, 153, 0, 0.04)",
-              backgroundColor: "red",
+              backgroundColor: "#4CAF50",
             }}
           />
-        )} */}
+        )}
       </div>
     );
   };
@@ -282,19 +299,18 @@ const CalendarWrapper = () => {
     return null; // Completely removes event rendering
   };
 
-  const events = doctorAvailableSessions?.data?.dateTimes.map(
-    (i: string, index: number) => {
-      const start = new Date(i);
-      const end = new Date(start.getTime() + 60 * 60 * 1000); // 1 hour duration
+  // const events = doctorAvailableSessions?.data?.dateTimes.map(
+  const events = sampleSessions?.map((i: string, index: number) => {
+    const start = new Date(i);
+    const end = new Date(start.getTime() + 60 * 60 * 1000); // 1 hour duration
 
-      return {
-        id: index + 1,
-        // title: `Session ${index + 1}`, // Replace with real title if needed
-        start,
-        end,
-      };
-    }
-  );
+    return {
+      id: index + 1,
+      // title: `Session ${index + 1}`, // Replace with real title if needed
+      start,
+      end,
+    };
+  });
 
   // Time gutter for weekly view
   const formats = {
@@ -303,8 +319,6 @@ const CalendarWrapper = () => {
       // Only show label for full hours (0 minutes)
       return minutes === 0 ? localizer.format(date, "ha", culture) : "";
     },
-    // Keep your existing formats
-    // ...yourExistingFormats,
   };
 
   return (
@@ -367,7 +381,7 @@ const CalendarWrapper = () => {
                 />
               </div>
 
-              <div className="min-h-screen">
+              <div className="h-[800px]">
                 <Calendar
                   localizer={localizer}
                   date={currentDate}
@@ -406,6 +420,7 @@ const CalendarWrapper = () => {
           >
             <div className="p-4">
               <CreateSchedule
+                selectedDate={selectedDate}
                 toggleAvailabilityModal={toggleAvailabilityModal}
               />
             </div>

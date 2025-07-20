@@ -138,22 +138,18 @@ export const single = {
   date: "2025-04-30T21:37:19.3762636",
 };
 
-// Previous calendar
-/* eslint-disable react-hooks/exhaustive-deps */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable @typescript-eslint/no-explicit-any */
+export const sampleSessions = [
+  "2025-08-24T20:30:00",
+  "2025-08-10T20:30:00",
+  "2025-07-24T10:18:00",
+  "2025-07-18T23:00:00",
+  "2025-08-01T20:30:00",
+  "2025-08-17T20:30:00",
+  "2025-08-03T20:30:00",
+  "2025-07-23T10:18:00",
+  "2025-07-24T20:55:00",
+  "2025-08-02T20:30:00",
+  "2025-07-22T21:18:00",
+];
 
-// 	•	August 1
-// 	•	August 2
-// 	•	August 3
-// 	•	August 10
-// 	•	August 17
-// 	•	August 24
-
-// ⸻
-
-// 🗓 July Dates:
-// 	•	July 18
-// 	•	July 22
-// 	•	July 23
-// 	•	July 24 (×2 — appears twice)
+// July 18th 11pm

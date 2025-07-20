@@ -4,7 +4,7 @@ import { Button, Flex, Switch, Text } from "@radix-ui/themes";
 import { BiX } from "react-icons/bi";
 import { CustomInput } from "../ui/CustomInput";
 import { useForm } from "react-hook-form";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useCustomMutation } from "../../lib/apiCalls";
 import { useQueryClient } from "@tanstack/react-query";
 // import { CalendarFormValues } from "../../utils/types";
@@ -12,16 +12,20 @@ import { useAppSelector } from "../../lib/hook";
 import { RootState } from "../../lib/store";
 import { combineDateAndTimeUTC } from "../../utils/types";
 import { calculateEndTime } from "../../utils/util";
+import { format } from "date-fns";
 // import { CustomTimePicker } from "../ui/CustomTimePicker";
 
 type Prop = {
   toggleAvailabilityModal: () => void;
+  selectedDate: Date | null;
 };
 
-const CreateSchedule = ({ toggleAvailabilityModal }: Prop) => {
+const CreateSchedule = ({ toggleAvailabilityModal, selectedDate }: Prop) => {
   const [isSwitchEnabled, setIsSwitchEnabled] = useState(false);
   const { control, getValues, handleSubmit, setValue } = useForm<any>({
-    defaultValues: {},
+    defaultValues: {
+      date: selectedDate,
+    },
   });
   const queryClient = useQueryClient();
   const { publicId } = useAppSelector((state: RootState) => state.auth);
@@ -38,9 +42,17 @@ const CreateSchedule = ({ toggleAvailabilityModal }: Prop) => {
     setIsSwitchEnabled((prevState) => !prevState);
   };
 
+  useEffect(() => {
+    if (selectedDate) {
+      const formattedDate = format(selectedDate, "yyyy-MM-dd");
+      const formattedTime = format(selectedDate, "HH:mm");
+      setValue("date", formattedDate);
+      setValue("startTime", formattedTime);
+    }
+  }, [selectedDate, setValue]);
+
   const updateDoctorAvailableSessionMutation = useCustomMutation({
-    // endpoint: `appointment/api/doctors/available-sessions`,
-    endpoint: `https://61405tjp-8443.uks1.devtunnels.ms/appointment/api/doctors/available-sessions`,
+    endpoint: `appointment/api/doctors/available-sessions`,
     successMessage: () => "Available Sessions Updated sucessfully",
     errorMessage: (error: any) => error?.response?.data?.remark,
     method: "put",
