@@ -26,15 +26,6 @@ interface DoctorCalendarProps {
   customSubmit?: boolean;
   submitFunction?: (payload: any) => void;
   scheduleData: {
-    // sessions: Array<{
-    //   publicId: string;
-    //   doctorPublicId: string;
-    //   dayOfTheWeek: string;
-    //   availableTimes: number;
-    //   localTimes: string[];
-    //   available: boolean;
-    //   timezone: string | null;
-    // }>;
     recurring: boolean;
     dateTimes: string[];
     date: string;
@@ -66,9 +57,6 @@ const DoctorCalendar = ({
   >();
   const [currentDate, setCurrentDate] = useState(new Date());
 
-  // const events = transformToCalendarEvents(scheduleData);
-  // const events = [];
-  // console.log(scheduleData?.dateTimes);
   const events = scheduleData?.dateTimes?.map((i: string, index: number) => {
     const start = new Date(i);
     const end = new Date(start.getTime() + 60 * 60 * 1000); // 1 hour duration
@@ -87,60 +75,6 @@ const DoctorCalendar = ({
     newDate.setMonth(selectedMonth - 1); // Set the selected month (subtract 1 since months are 0-indexed)
     setCurrentDate(newDate); // Update the state with the new date
   };
-
-  // Check if a day has any events
-  // const hasEventsOnDate = (date: Date) => {
-  //   return events.some((event) => {
-  //     if (event.resource.recurring) {
-  //       // For recurring events, check if the day of week matches
-  //       const dayNames = [
-  //         "Sunday",
-  //         "Monday",
-  //         "Tuesday",
-  //         "Wednesday",
-  //         "Thursday",
-  //         "Friday",
-  //         "Saturday",
-  //       ];
-  //       return dayNames[date.getDay()] === event.resource.dayOfTheWeek;
-  //     } else {
-  //       // For non-recurring events, do exact date match
-  //       const eventDate = new Date(event.start);
-  //       return (
-  //         eventDate.getFullYear() === date.getFullYear() &&
-  //         eventDate.getMonth() === date.getMonth() &&
-  //         eventDate.getDate() === date.getDate()
-  //       );
-  //     }
-  //   });
-  // };
-
-  // const CustomDateHeader = ({ date }: DateHeaderProps) => {
-  //   const hasEvents = hasEventsOnDate(date);
-  //   const isSelected = selectedDate && isSameDay(date, selectedDate);
-  //   const isToday = isSameDay(date, new Date());
-
-  //   const handleClick = (e: React.MouseEvent) => {
-  //     e.stopPropagation();
-  //     setSelectedDate(date);
-  //     handleSelectedDay(date);
-  //   };
-
-  //   return (
-  //     <div className="rbc-date-cell" onClick={handleClick}>
-  //       <button
-  //         type="button"
-  //         className={`rbc-button-link
-  //           ${hasEvents ? "date-has-events" : "date-no-events"}
-  //           ${isToday ? "date-today" : ""}
-  //           ${isSelected ? "date-selected" : ""}`}
-  //       >
-  //         {/* {label} */}
-  //         {format(date, "d")}
-  //       </button>
-  //     </div>
-  //   );
-  // };
 
   const CustomDateHeader = ({ date }: DateHeaderProps) => {
     // Updated hasEventsOnDate function for your new data structure

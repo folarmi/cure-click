@@ -152,4 +152,5 @@ export const sampleSessions = [
   "2025-07-22T21:18:00",
 ];
 
-// July 18th 11pm
+// https://biyartech-svr01.biyartech.com/verify-email?email=budakifi@mailinator.com&
+// eyJhbGciOiJIUzI1NiJ9.eyJhY3Rpb24iOiJjcmVhdGUtYWNjb3VudCIsInJvbGUiOiJST0xFX0RPQ1RPUiIsImVtYWlsIjoiYnVkYWtpZmlAbWFpbGluYXRvci5jb20iLCJ1c2VybmFtZSI6InB5cWlsYXZlayIsInN1YiI6ImJ1ZGFraWZpQG1haWxpbmF0b3IuY29tIiwiaWF0IjoxNzUzMDM1MDQ2LCJleHAiOjE3NTU2MjcwNDZ9._h5o8xagg7t8lCds2XHsMEzTju4QxR2oi580BI0BKNw

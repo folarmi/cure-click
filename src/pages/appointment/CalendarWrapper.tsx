@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useForm } from "react-hook-form";
 import {
-  useEffect,
+  useCallback,
   // useLayoutEffect,
   useRef,
   useState,
@@ -9,7 +9,6 @@ import {
 import { CalendarFormValues, CalendarView } from "../../utils/types";
 import { useGetDoctorAvailableSessions } from "../../lib/apiCalls";
 import { Loader } from "../../components/ui/Loader";
-import { transformScheduleToFormDefaults } from "../../utils/util";
 
 import { CalendarIcon } from "@radix-ui/react-icons";
 import DashboardLayout from "../../components/layouts/DashboardLayout";
@@ -27,7 +26,6 @@ import Modal from "../../components/ui/Modal";
 import { CreateSchedule } from "../../components/modals/CreateSchedule";
 import { RootState } from "../../lib/store";
 import { useAppSelector } from "../../lib/hook";
-import { sampleSessions } from "../test";
 
 const locales = {
   "en-US": enUS,
@@ -63,24 +61,12 @@ const CalendarWrapper = () => {
     isLoading: doctorAvailableSessionsIsLoading,
   } = useGetDoctorAvailableSessions(publicId);
 
-  const { getValues, reset } = useForm<CalendarFormValues>({
+  const { getValues } = useForm<CalendarFormValues>({
     defaultValues: {},
   });
 
   const getValuesRef = useRef(getValues);
   getValuesRef.current = getValues;
-
-  useEffect(() => {
-    if (doctorAvailableSessions?.data) {
-      // Assuming doctorAvailableSessions.data is the raw data from the backend
-      const transformedData = transformScheduleToFormDefaults(
-        doctorAvailableSessions.data
-      );
-
-      // Reset the form values after transforming the data
-      reset(transformedData);
-    }
-  }, [doctorAvailableSessions?.data, reset]);
 
   const handleNavigate = (direction: "PREV" | "NEXT") => {
     let newDate;
@@ -116,8 +102,8 @@ const CalendarWrapper = () => {
     setCurrentDate(newDate);
   };
 
-  // const sessionsPerDay = doctorAvailableSessions?.data?.dateTimes.reduce(
-  const sessionsPerDay = sampleSessions?.reduce(
+  // This gets the total number of sessions per day and is used in the renderDateCell function
+  const sessionsPerDay = doctorAvailableSessions?.data?.dateTimes.reduce(
     (acc: Record<string, number>, dt: string | number | Date) => {
       const dateKey = format(new Date(dt), "yyyy-MM-dd");
       acc[dateKey] = (acc[dateKey] || 0) + 1;
@@ -221,7 +207,8 @@ const CalendarWrapper = () => {
 
     return {
       style: {
-        backgroundColor: isMonthView ? "transparent" : "#4CAF50",
+        // backgroundColor: isMonthView ? "transparent" : "#4CAF50",
+        backgroundColor: isMonthView ? "transparent" : "red",
         border: "none",
         color: isMonthView ? "transparent" : "#065f46",
         borderRadius: isMonthView ? "0" : "0",
@@ -235,6 +222,13 @@ const CalendarWrapper = () => {
 
   // Create a custom TimeSlotWrapper to highlight busy times
 
+  const handleSelectEvent = useCallback(
+    (event: any) => window.alert(event.title),
+    []
+  );
+
+  // Responsible for the bg-color for available days
+
   const TimeSlotWrapper: React.FC<TimeSlotWrapperProps> = ({
     children,
     value,
@@ -243,22 +237,25 @@ const CalendarWrapper = () => {
     if (!value) return <div className="rbc-time-slot">{children}</div>;
 
     // Check if any 1-hour session includes this time slot
-    const hasSession = events?.some((event) => {
+    const hasSession = events?.some((event: { start: any }) => {
       const eventStart = event?.start;
       const eventEnd = new Date(eventStart?.getTime() + 60 * 60 * 1000); // Exactly 1 hour later
-
       // Is this time slot within any event's 1-hour block?
       return value >= eventStart && value < eventEnd;
     });
 
+    // const handleClick = (e: React.MouseEvent) => {
+    //   e.preventDefault(); // Add this
+    //   e.stopPropagation();
+    //   console.log("TimeSlot clicked", value);
+    //   if (value) {
+    //     toggleAvailabilityModal();
+    //     setSelectedDate(value);
+    //   }
+    // };
+
     const handleClick = (e: React.MouseEvent) => {
-      e.preventDefault(); // Add this
-      e.stopPropagation();
-      console.log("TimeSlot clicked", value);
-      if (value) {
-        toggleAvailabilityModal();
-        setSelectedDate(value);
-      }
+      console.log("Click handler called", value, e);
     };
 
     return (
@@ -274,22 +271,23 @@ const CalendarWrapper = () => {
         }}
       >
         {children}
-        {hasSession && (
-          <div
-            // className="session-indicator"
-            style={{
-              position: "absolute",
-              bottom: 0,
-              left: 0,
-              right: 0,
-              backgroundColor: "#4CAF50",
-            }}
-          />
-        )}
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            zIndex: 1,
+            pointerEvents: "none", // Lets clicks pass through to calendar's handler
+          }}
+        />
       </div>
     );
   };
 
+  // This removes the custom header from RBC and allows me style the header
+  // on the week view, my custom style is coming from the week view of renderDateCell
   const CustomHeader = () => {
     // Return empty fragment to completely disable headers
     return <></>;
@@ -299,18 +297,32 @@ const CalendarWrapper = () => {
     return null; // Completely removes event rendering
   };
 
-  // const events = doctorAvailableSessions?.data?.dateTimes.map(
-  const events = sampleSessions?.map((i: string, index: number) => {
-    const start = new Date(i);
-    const end = new Date(start.getTime() + 60 * 60 * 1000); // 1 hour duration
+  // creates event on
+  const events = doctorAvailableSessions?.data?.dateTimes?.map(
+    (i: string, index: number) => {
+      const start = new Date(i);
+      const end = new Date(start.getTime() + 60 * 60 * 1000); // 1 hour duration
 
-    return {
-      id: index + 1,
-      // title: `Session ${index + 1}`, // Replace with real title if needed
-      start,
-      end,
-    };
-  });
+      return {
+        id: index + 1,
+        // title: `Session ${index + 1}`, // Replace with real title if needed
+        start,
+        end,
+      };
+    }
+  );
+
+  const [myEvents, setEvents] = useState(events);
+
+  const handleSelectSlot = useCallback(
+    ({ start, end }) => {
+      const title = window.prompt("New Event name");
+      if (title) {
+        setEvents((prev) => [...prev, { start, end, title }]);
+      }
+    },
+    [setEvents]
+  );
 
   // Time gutter for weekly view
   const formats = {
@@ -386,11 +398,13 @@ const CalendarWrapper = () => {
                   localizer={localizer}
                   date={currentDate}
                   onNavigate={setCurrentDate}
-                  events={events}
+                  // events={events}
                   views={["month", "week", "day"]}
                   onView={(view: any) => setCalendarView(view)}
                   defaultView="month"
                   view={calendarView}
+                  onSelectEvent={handleSelectEvent}
+                  onSelectSlot={handleSelectSlot}
                   toolbar={false}
                   eventPropGetter={eventStyleGetter}
                   components={{
