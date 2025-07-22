@@ -39,6 +39,7 @@
     "react-select-country-list": "^2.2.3",
     "react-time-picker": "^7.0.0",
     "react-toastify": "^11.0.5",
+    "react-tooltip": "^5.29.1",
     "redux-persist": "^6.0.0",
     "swiper": "^11.2.1",
     "tailwind-merge": "^3.3.0",

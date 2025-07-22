@@ -303,8 +303,8 @@ export const calculateEndTime = (startTime: string): string => {
 
   const [hours, minutes] = startTime.split(":").map(Number);
   const endHour = (hours + 1) % 24; // wrap around midnight
-  return `${endHour.toString().padStart(2, "0")}:${minutes
-    .toString()
+  return `${endHour?.toString().padStart(2, "0")}:${minutes
+    ?.toString()
     .padStart(2, "0")}`;
 };
 

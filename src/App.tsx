@@ -1,4 +1,5 @@
 import "./App.css";
+import "react-tooltip/dist/react-tooltip.css";
 import { BrowserRouter as Router } from "react-router-dom";
 import { RoutePage } from "./utils/RoutePage";
 import { Theme } from "@radix-ui/themes";

@@ -48,6 +48,7 @@ const CreateSchedule = ({ toggleAvailabilityModal, selectedDate }: Prop) => {
       const formattedTime = format(selectedDate, "HH:mm");
       setValue("date", formattedDate);
       setValue("startTime", formattedTime);
+      setValue(`endTime`, calculateEndTime(formattedTime));
     }
   }, [selectedDate, setValue]);
 

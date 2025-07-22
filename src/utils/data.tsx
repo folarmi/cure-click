@@ -898,6 +898,7 @@ export const tabItems = [
   { label: "Rescheduled", value: "RESCHEDULED", onlyFor: "doctor" },
 ];
 
+// RBC stuff
 export const calendarSwitch = [
   {
     id: 1,
@@ -912,3 +913,103 @@ export const calendarSwitch = [
     name: "day",
   },
 ];
+
+import { isToday, isBefore, parseISO } from "date-fns";
+
+export const sampleSessions = [
+  {
+    start: "2025-08-24T20:30:00",
+    title: "Session 1",
+    isBooked: true,
+  },
+  {
+    start: "2025-08-10T20:30:00",
+    title: "",
+    isBooked: false,
+  },
+  {
+    start: "2025-07-24T10:18:00",
+    title: "Session 3",
+    isBooked: true,
+  },
+  {
+    start: "2025-07-18T23:00:00",
+    title: "not showing",
+    isBooked: true,
+  },
+  {
+    start: "2025-08-01T20:30:00",
+    title: "Session 5",
+    isBooked: true,
+  },
+  {
+    start: "2025-08-17T20:30:00",
+    title: "",
+    isBooked: false,
+  },
+  {
+    start: "2025-08-03T20:30:00",
+    title: "Session 7",
+    isBooked: true,
+  },
+  {
+    start: "2025-07-23T10:18:00",
+    title: "Future booking",
+    isBooked: false,
+  },
+  {
+    start: "2025-07-24T20:55:00",
+    title: "Session 9",
+    isBooked: true,
+  },
+  {
+    start: "2025-08-02T20:30:00",
+    title: "Session 10",
+    isBooked: false,
+  },
+  {
+    start: "2025-07-22T21:18:00",
+    title: "Session 11",
+    isBooked: true,
+  },
+  {
+    start: "2025-07-20T00:00:00",
+    title: "Testing",
+    isBooked: true,
+  },
+  {
+    start: "2025-07-21T00:00:00",
+    title: "Ahsoka's Cancer Consultation",
+    isBooked: true,
+  },
+].map((session) => {
+  const date = parseISO(session.start);
+  let status: "missed" | "ongoing" | "pending" = "pending";
+
+  if (session.isBooked) {
+    if (isToday(date)) {
+      status = "ongoing";
+    } else if (isBefore(date, new Date())) {
+      status = "missed";
+    }
+  }
+
+  return {
+    ...session,
+    status,
+  };
+});
+
+export const events = sampleSessions.map((session, index) => {
+  const start = new Date(session.start);
+  const end = new Date(start.getTime() + 60 * 60 * 1000);
+
+  return {
+    id: index + 1,
+    title: session.title,
+    start,
+    end,
+    isBooked: session.isBooked,
+    status: session.status,
+  };
+});

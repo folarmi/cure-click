@@ -138,19 +138,12 @@ export const single = {
   date: "2025-04-30T21:37:19.3762636",
 };
 
-export const sampleSessions = [
-  "2025-08-24T20:30:00",
-  "2025-08-10T20:30:00",
-  "2025-07-24T10:18:00",
-  "2025-07-18T23:00:00",
-  "2025-08-01T20:30:00",
-  "2025-08-17T20:30:00",
-  "2025-08-03T20:30:00",
-  "2025-07-23T10:18:00",
-  "2025-07-24T20:55:00",
-  "2025-08-02T20:30:00",
-  "2025-07-22T21:18:00",
-];
-
-// https://biyartech-svr01.biyartech.com/verify-email?email=budakifi@mailinator.com&
-// eyJhbGciOiJIUzI1NiJ9.eyJhY3Rpb24iOiJjcmVhdGUtYWNjb3VudCIsInJvbGUiOiJST0xFX0RPQ1RPUiIsImVtYWlsIjoiYnVkYWtpZmlAbWFpbGluYXRvci5jb20iLCJ1c2VybmFtZSI6InB5cWlsYXZlayIsInN1YiI6ImJ1ZGFraWZpQG1haWxpbmF0b3IuY29tIiwiaWF0IjoxNzUzMDM1MDQ2LCJleHAiOjE3NTU2MjcwNDZ9._h5o8xagg7t8lCds2XHsMEzTju4QxR2oi580BI0BKNw
+// const handleClick = (e: React.MouseEvent) => {
+//   e.preventDefault(); // Add this
+//   e.stopPropagation();
+//   console.log("TimeSlot clicked", value);
+//   if (value) {
+//     toggleAvailabilityModal();
+//     setSelectedDate(value);
+//   }
+// };

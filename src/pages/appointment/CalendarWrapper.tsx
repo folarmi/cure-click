@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useForm } from "react-hook-form";
-import {
+import React, {
   useCallback,
+  useEffect,
   // useLayoutEffect,
   useRef,
   useState,
@@ -9,16 +10,23 @@ import {
 import { CalendarFormValues, CalendarView } from "../../utils/types";
 import { useGetDoctorAvailableSessions } from "../../lib/apiCalls";
 import { Loader } from "../../components/ui/Loader";
-
+import { Tooltip } from "react-tooltip";
 import { CalendarIcon } from "@radix-ui/react-icons";
 import DashboardLayout from "../../components/layouts/DashboardLayout";
 import { DoctorDashboardHeader } from "../../components/ui/DoctorDashboardHeader";
 import { AppointmentTab } from "../../components/atoms/AppointmentTab";
-import { endOfWeek, format, getDay, parse, startOfWeek } from "date-fns";
+import {
+  endOfWeek,
+  format,
+  getDay,
+  isSameDay,
+  parse,
+  startOfWeek,
+} from "date-fns";
 import { Calendar, dateFnsLocalizer } from "react-big-calendar";
 import { enUS } from "date-fns/locale/en-US";
 import { TabSwitcher } from "../../components/atoms/TabSwitcher";
-import { calendarSwitch } from "../../utils/data";
+import { calendarSwitch, events, sampleSessions } from "../../utils/data";
 import rightArrow from "../../assets/icons/rightArrow.svg";
 import leftArrow from "../../assets/icons/leftArrow.svg";
 import { Button } from "@radix-ui/themes";
@@ -50,6 +58,7 @@ const CalendarWrapper = () => {
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [calendarView, setCalendarView] = useState<CalendarView>("week");
   const [createAvailability, setCreateAvailability] = useState(false);
+  const clickRef = useRef<number | null>(null);
   const { publicId } = useAppSelector((state: RootState) => state.auth);
 
   const toggleAvailabilityModal = () => {
@@ -57,7 +66,7 @@ const CalendarWrapper = () => {
   };
 
   const {
-    data: doctorAvailableSessions,
+    // data: doctorAvailableSessions,
     isLoading: doctorAvailableSessionsIsLoading,
   } = useGetDoctorAvailableSessions(publicId);
 
@@ -103,9 +112,9 @@ const CalendarWrapper = () => {
   };
 
   // This gets the total number of sessions per day and is used in the renderDateCell function
-  const sessionsPerDay = doctorAvailableSessions?.data?.dateTimes.reduce(
-    (acc: Record<string, number>, dt: string | number | Date) => {
-      const dateKey = format(new Date(dt), "yyyy-MM-dd");
+  const sessionsPerDay = sampleSessions.reduce(
+    (acc: Record<string, number>, session) => {
+      const dateKey = format(new Date(session.start), "yyyy-MM-dd");
       acc[dateKey] = (acc[dateKey] || 0) + 1;
       return acc;
     },
@@ -207,8 +216,7 @@ const CalendarWrapper = () => {
 
     return {
       style: {
-        // backgroundColor: isMonthView ? "transparent" : "#4CAF50",
-        backgroundColor: isMonthView ? "transparent" : "red",
+        backgroundColor: isMonthView ? "transparent" : "#4CAF50",
         border: "none",
         color: isMonthView ? "transparent" : "#065f46",
         borderRadius: isMonthView ? "0" : "0",
@@ -220,68 +228,145 @@ const CalendarWrapper = () => {
     };
   };
 
-  // Create a custom TimeSlotWrapper to highlight busy times
+  // const handleSelectSlot = (slotInfo) => {
+  //   console.log(slotInfo);
+  //   // setSelectedSlot(slotInfo);
+  //   // toggleAvailabilityModal();
+  //   if (slotInfo.action === "select") {
+  //     console.log("Clicked slot:", slotInfo.start);
+  //     setSelectedSlot(slotInfo.start);
+  //     toggleAvailabilityModal();
+  //   }
+  // };
 
-  const handleSelectEvent = useCallback(
-    (event: any) => window.alert(event.title),
-    []
-  );
+  const onSelectSlot = useCallback((slotInfo: any) => {
+    window.clearTimeout(clickRef.current ?? undefined);
+    clickRef.current = window.setTimeout(() => {
+      setSelectedDate(slotInfo?.start);
+      setCreateAvailability(true); // open modal
+    }, 250);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      window.clearTimeout(clickRef.current ?? undefined);
+    };
+  }, []);
 
   // Responsible for the bg-color for available days
-
   const TimeSlotWrapper: React.FC<TimeSlotWrapperProps> = ({
     children,
     value,
   }) => {
-    // Ensure we have a valid time slot value
+    // ✅ Skip logic if it's a gutter cell
+    const isTimeGutterSlot =
+      React.isValidElement(children) &&
+      typeof children.props.children === "string" &&
+      /^\d{1,2}:\d{2}/.test(children.props.children);
+
+    if (!value || isTimeGutterSlot) {
+      return <div className="rbc-time-slot">{children}</div>;
+    }
+
     if (!value) return <div className="rbc-time-slot">{children}</div>;
 
-    // Check if any 1-hour session includes this time slot
-    const hasSession = events?.some((event: { start: any }) => {
-      const eventStart = event?.start;
-      const eventEnd = new Date(eventStart?.getTime() + 60 * 60 * 1000); // Exactly 1 hour later
-      // Is this time slot within any event's 1-hour block?
-      return value >= eventStart && value < eventEnd;
+    const slotStart = new Date(value);
+    const slotEnd = new Date(slotStart);
+    slotEnd.setMinutes(slotStart.getMinutes() + 30); // Each slot is 30 minutes
+
+    const matchingEvent = events?.find((event) => {
+      const eventStart = new Date(event.start);
+      const eventEnd = new Date(
+        event.end ?? eventStart.getTime() + 60 * 60 * 1000
+      ); // Use event.end or default to 1hr
+
+      return eventEnd > slotStart && eventStart < slotEnd;
     });
 
-    // const handleClick = (e: React.MouseEvent) => {
-    //   e.preventDefault(); // Add this
-    //   e.stopPropagation();
-    //   console.log("TimeSlot clicked", value);
-    //   if (value) {
-    //     toggleAvailabilityModal();
-    //     setSelectedDate(value);
-    //   }
-    // };
+    const isToday = isSameDay(new Date(), slotStart);
 
-    const handleClick = (e: React.MouseEvent) => {
-      console.log("Click handler called", value, e);
-    };
+    const eventStart = matchingEvent ? new Date(matchingEvent.start) : null;
+    const eventEnd = matchingEvent?.end
+      ? new Date(matchingEvent.end)
+      : eventStart
+      ? new Date(eventStart.getTime() + 60 * 60 * 1000)
+      : null;
+
+    const isStartOfBooking =
+      eventStart &&
+      eventStart.getTime() >= slotStart.getTime() &&
+      eventStart.getTime() < slotEnd.getTime();
+
+    const isBooked = matchingEvent?.isBooked;
+
+    // Calculate the percentage fill for the current slot based on overlap
+    let partialHighlightStyle = {};
+
+    if (matchingEvent && eventStart && eventEnd && isBooked) {
+      const overlapStart = new Date(
+        Math.max(eventStart.getTime(), slotStart.getTime())
+      );
+      const overlapEnd = new Date(
+        Math.min(eventEnd.getTime(), slotEnd.getTime())
+      );
+
+      const overlapMinutes =
+        (overlapEnd.getTime() - overlapStart.getTime()) / (1000 * 60);
+      const topOffset =
+        ((overlapStart.getTime() - slotStart.getTime()) / (1000 * 60) / 30) *
+        100;
+
+      partialHighlightStyle = {
+        position: "absolute",
+        top: `${topOffset}%`,
+        height: `${(overlapMinutes / 30) * 100}%`,
+        left: 0,
+        right: 0,
+        backgroundColor: isToday ? "#B3E5C0" : "#D6F5D6", // Customize as needed
+        zIndex: 1,
+        borderRadius: "4px",
+      };
+    }
 
     return (
       <div
-        className="rbc-time-slot"
-        onClick={handleClick}
-        // onClick={() => console.log("test")}
-        style={{
-          backgroundColor: hasSession
-            ? "rgba(76, 175, 80, 0.1)"
-            : "transparent",
-          position: "relative",
-        }}
+        className="rbc-time-slot group relative bg-white"
+        // onClick={handleClick}
       >
+        {isBooked && <div style={partialHighlightStyle} />}
         {children}
-        <div
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            zIndex: 1,
-            pointerEvents: "none", // Lets clicks pass through to calendar's handler
-          }}
-        />
+
+        {isBooked && isStartOfBooking && (
+          <>
+            <div
+              className="absolute inset-0 flex items-center justify-center"
+              style={{ zIndex: 3 }}
+              data-tooltip-id={`tooltip-${value.toISOString()}`}
+            >
+              <div className="flex items-center gap-1 bg-white px-2 py-[1px] truncate max-w-[90%] border border-soft_200 rounded-md">
+                <span
+                  className={`w-[5px] h-[5px] rounded-full ${
+                    matchingEvent?.status === "missed"
+                      ? "bg-error_9"
+                      : matchingEvent?.status === "ongoing"
+                      ? "bg-green_9"
+                      : "bg-gray_9"
+                  }`}
+                />
+                <span className="text-sub_500 text-[10px] font-medium">
+                  {matchingEvent?.title}
+                </span>
+              </div>
+            </div>
+            <Tooltip
+              id={`tooltip-${value.toISOString()}`}
+              place="top"
+              content={`${matchingEvent?.title ?? "Booked"}${
+                isToday ? " (Today)" : ""
+              }`}
+            />
+          </>
+        )}
       </div>
     );
   };
@@ -293,36 +378,33 @@ const CalendarWrapper = () => {
     return <></>;
   };
 
-  const CustomEvent = () => {
-    return null; // Completely removes event rendering
+  const CustomEvent = ({ event }: { event: any }) => {
+    const eventStart = new Date(event.start);
+
+    // Calculate exact positioning
+    const startMinutes = eventStart.getHours() * 60 + eventStart.getMinutes();
+    const top = `${(startMinutes / 1440) * 100}%`;
+    const height = `${(60 / 1440) * 100}%`;
+
+    return (
+      <div
+        className="rbc-custom-event" // Add this class
+        style={{
+          position: "absolute",
+          top,
+          height,
+          left: "2%",
+          right: "2%",
+          backgroundColor: event.isBooked
+            ? "rgba(76, 175, 80, 0.3)"
+            : "rgba(76, 175, 80, 0.1)",
+          border: "1px dashed rgba(76, 175, 80, 0.5)",
+          zIndex: 1,
+          pointerEvents: "none",
+        }}
+      ></div>
+    );
   };
-
-  // creates event on
-  const events = doctorAvailableSessions?.data?.dateTimes?.map(
-    (i: string, index: number) => {
-      const start = new Date(i);
-      const end = new Date(start.getTime() + 60 * 60 * 1000); // 1 hour duration
-
-      return {
-        id: index + 1,
-        // title: `Session ${index + 1}`, // Replace with real title if needed
-        start,
-        end,
-      };
-    }
-  );
-
-  const [myEvents, setEvents] = useState(events);
-
-  const handleSelectSlot = useCallback(
-    ({ start, end }) => {
-      const title = window.prompt("New Event name");
-      if (title) {
-        setEvents((prev) => [...prev, { start, end, title }]);
-      }
-    },
-    [setEvents]
-  );
 
   // Time gutter for weekly view
   const formats = {
@@ -398,13 +480,15 @@ const CalendarWrapper = () => {
                   localizer={localizer}
                   date={currentDate}
                   onNavigate={setCurrentDate}
-                  // events={events}
+                  events={events}
                   views={["month", "week", "day"]}
                   onView={(view: any) => setCalendarView(view)}
                   defaultView="month"
                   view={calendarView}
-                  onSelectEvent={handleSelectEvent}
-                  onSelectSlot={handleSelectSlot}
+                  selectable="ignoreEvents"
+                  longPressThreshold={0}
+                  // onSelectSlot={handleSelectSlot} // slot click
+                  onSelectSlot={onSelectSlot} // slot click
                   toolbar={false}
                   eventPropGetter={eventStyleGetter}
                   components={{
@@ -412,17 +496,16 @@ const CalendarWrapper = () => {
                     header: CustomHeader,
                     event: CustomEvent,
                     timeSlotWrapper: TimeSlotWrapper,
+                    timeGutterWrapper: ({ children }: any) => (
+                      <div style={{ position: "relative", height: "100%" }}>
+                        {children}
+                      </div>
+                    ),
                   }}
-                  // formats={{
-                  //   timeGutterFormat: "ha",
-
-                  // }}
                   dayPropGetter={(date) => getDayStyles(date, currentDate)}
                   formats={formats}
-                  // min={new Date(0, 0, 0, 8, 0, 0)} // 8:00 AM start time
-                  // max={new Date(0, 0, 0, 20, 0, 0)} // 8:00 PM end time
                   step={30} // This sets the 30-minute intervals
-                  timeslots={2} // This divides each hour into 2 slots (30 minutes each)
+                  timeslots={2}
                 />
               </div>
             </div>

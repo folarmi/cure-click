@@ -182,7 +182,8 @@
 }
 
 .rbc-time-view .rbc-day-slot .rbc-time-slot:hover {
-  background-color: red !important;
+  background-color: rgba(0, 153, 0, 0.1) !important;
+  cursor: pointer;
   transition: background-color 0.2s ease;
 }
 
@@ -211,4 +212,24 @@
 /* Remove indicator line in time gutter */
 .rbc-time-gutter .session-indicator {
   display: none !important;
+}
+
+/* Ensure proper stacking */
+.rbc-time-content {
+  position: relative;
+  min-height: 1440px; /* 24 hours in minutes */
+}
+
+.rbc-custom-highlight {
+  z-index: 1; /* Highlight below grid lines */
+}
+
+.rbc-time-gutter,
+.rbc-time-header {
+  z-index: 3; /* Keep labels on top */
+}
+
+.rbc-time-content .rbc-time-slot {
+  pointer-events: auto !important;
+  cursor: pointer;
 }
