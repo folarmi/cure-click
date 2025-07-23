@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { CalendarIcon, DashboardIcon } from "@radix-ui/react-icons";
 import createAccount from "../assets/icons/createAccount.svg";
 import verifyEmail from "../assets/icons/verifyEmail.svg";
@@ -12,6 +13,7 @@ import Nigeria from "../assets/icons/Nigeria.svg";
 import Ghana from "../assets/icons/Ghana.svg";
 import Germany from "../assets/icons/Germany.svg";
 import SouthAfrica from "../assets/icons/SouthAfrica.svg";
+import { isToday, isBefore, parseISO, format } from "date-fns";
 
 export const onboardingSteps = [
   {
@@ -914,8 +916,6 @@ export const calendarSwitch = [
   },
 ];
 
-import { isToday, isBefore, parseISO } from "date-fns";
-
 export const sampleSessions = [
   {
     start: "2025-08-24T20:30:00",
@@ -1013,3 +1013,25 @@ export const events = sampleSessions.map((session, index) => {
     status: session.status,
   };
 });
+
+export const convertToEvents = (sessions: any[], appointments: any[] = []) => {
+  return sessions?.map((session, index) => {
+    const sessionStart = new Date(session);
+    const sessionDate = format(sessionStart, "yyyy-MM-dd");
+    const end = new Date(sessionStart.getTime() + 60 * 60 * 1000);
+    // Find appointment matching this session's date
+    const matchedAppointment = appointments.find(
+      (appointment) => appointment?.appointmentDate === sessionDate
+    );
+    return {
+      id: index + 1,
+      title: matchedAppointment?.details || session.title,
+      // title: "ddhjbdjh",
+      start: sessionStart,
+      end,
+      isBooked: !!matchedAppointment,
+      status: matchedAppointment?.appointmentStatus,
+      // status: "PENDING",
+    };
+  });
+};

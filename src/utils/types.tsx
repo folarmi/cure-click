@@ -107,6 +107,24 @@ const statusClassNames: StatusClassNames = {
   RESCHEDULED: "bg-warning_3 text-warning_11",
 };
 
+export const getStatusBgClass = (
+  status?: string,
+  isToday?: boolean
+): string => {
+  if (!status) return "bg-gray_9"; // default/fallback
+
+  if (status === "CANCELLED") return "bg-error_9";
+  if (status === "ACTIVE" || isToday) return "bg-green_9";
+  if (status === "PENDING") return "bg-gray_9";
+
+  // fallback to whatever is in statusClassNames
+  const fullClass =
+    statusClassNames[status.toUpperCase() as keyof typeof statusClassNames];
+  return (
+    fullClass?.split(" ").find((cls) => cls.startsWith("bg-")) ?? "bg-gray_9"
+  );
+};
+
 export const getStatusClassName = (status: AppointmentStatus) => {
   return `font-medium ${
     statusClassNames[status] || "bg-gray-300 text-gray-700"

@@ -7,8 +7,12 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { CalendarFormValues, CalendarView } from "../../utils/types";
-import { useGetDoctorAvailableSessions } from "../../lib/apiCalls";
+import {
+  CalendarFormValues,
+  CalendarView,
+  getStatusBgClass,
+} from "../../utils/types";
+import { useGetData, useGetDoctorAvailableSessions } from "../../lib/apiCalls";
 import { Loader } from "../../components/ui/Loader";
 import { Tooltip } from "react-tooltip";
 import { CalendarIcon } from "@radix-ui/react-icons";
@@ -26,7 +30,7 @@ import {
 import { Calendar, dateFnsLocalizer } from "react-big-calendar";
 import { enUS } from "date-fns/locale/en-US";
 import { TabSwitcher } from "../../components/atoms/TabSwitcher";
-import { calendarSwitch, events, sampleSessions } from "../../utils/data";
+import { calendarSwitch, convertToEvents, events } from "../../utils/data";
 import rightArrow from "../../assets/icons/rightArrow.svg";
 import leftArrow from "../../assets/icons/leftArrow.svg";
 import { Button } from "@radix-ui/themes";
@@ -66,14 +70,23 @@ const CalendarWrapper = () => {
   };
 
   const {
-    // data: doctorAvailableSessions,
+    data: doctorAvailableSessions,
     isLoading: doctorAvailableSessionsIsLoading,
   } = useGetDoctorAvailableSessions(publicId);
+  const availableSessions = doctorAvailableSessions?.data?.dateTimes;
+
+  const { data: appointmentsData } = useGetData({
+    url: `appointment/api/appointments?doctor=${publicId}&page=0&size=200&sort=createdDate,desc`,
+    queryKey: ["GetAllBookings"],
+    enabled: !!publicId,
+  });
 
   const { getValues } = useForm<CalendarFormValues>({
     defaultValues: {},
   });
-
+  console.log(
+    convertToEvents(availableSessions, appointmentsData?.data?.content)
+  );
   const getValuesRef = useRef(getValues);
   getValuesRef.current = getValues;
 
@@ -112,9 +125,9 @@ const CalendarWrapper = () => {
   };
 
   // This gets the total number of sessions per day and is used in the renderDateCell function
-  const sessionsPerDay = sampleSessions.reduce(
-    (acc: Record<string, number>, session) => {
-      const dateKey = format(new Date(session.start), "yyyy-MM-dd");
+  const sessionsPerDay = availableSessions?.reduce(
+    (acc: Record<string, number>, sessionDate: string) => {
+      const dateKey = format(new Date(sessionDate), "yyyy-MM-dd");
       acc[dateKey] = (acc[dateKey] || 0) + 1;
       return acc;
     },
@@ -228,23 +241,12 @@ const CalendarWrapper = () => {
     };
   };
 
-  // const handleSelectSlot = (slotInfo) => {
-  //   console.log(slotInfo);
-  //   // setSelectedSlot(slotInfo);
-  //   // toggleAvailabilityModal();
-  //   if (slotInfo.action === "select") {
-  //     console.log("Clicked slot:", slotInfo.start);
-  //     setSelectedSlot(slotInfo.start);
-  //     toggleAvailabilityModal();
-  //   }
-  // };
-
   const onSelectSlot = useCallback((slotInfo: any) => {
     window.clearTimeout(clickRef.current ?? undefined);
     clickRef.current = window.setTimeout(() => {
       setSelectedDate(slotInfo?.start);
       setCreateAvailability(true); // open modal
-    }, 250);
+    }, 0);
   }, []);
 
   useEffect(() => {
@@ -253,7 +255,6 @@ const CalendarWrapper = () => {
     };
   }, []);
 
-  // Responsible for the bg-color for available days
   const TimeSlotWrapper: React.FC<TimeSlotWrapperProps> = ({
     children,
     value,
@@ -268,22 +269,23 @@ const CalendarWrapper = () => {
       return <div className="rbc-time-slot">{children}</div>;
     }
 
-    if (!value) return <div className="rbc-time-slot">{children}</div>;
-
     const slotStart = new Date(value);
     const slotEnd = new Date(slotStart);
     slotEnd.setMinutes(slotStart.getMinutes() + 30); // Each slot is 30 minutes
 
-    const matchingEvent = events?.find((event) => {
+    const matchingEvent = convertToEvents(
+      availableSessions,
+      appointmentsData?.data?.content
+    )?.find((event) => {
       const eventStart = new Date(event.start);
       const eventEnd = new Date(
         event.end ?? eventStart.getTime() + 60 * 60 * 1000
-      ); // Use event.end or default to 1hr
+      );
 
       return eventEnd > slotStart && eventStart < slotEnd;
     });
 
-    const isToday = isSameDay(new Date(), slotStart);
+    const isToday = isSameDay(new Date(), slotStart) && true;
 
     const eventStart = matchingEvent ? new Date(matchingEvent.start) : null;
     const eventEnd = matchingEvent?.end
@@ -297,12 +299,10 @@ const CalendarWrapper = () => {
       eventStart.getTime() >= slotStart.getTime() &&
       eventStart.getTime() < slotEnd.getTime();
 
-    const isBooked = matchingEvent?.isBooked;
-
     // Calculate the percentage fill for the current slot based on overlap
     let partialHighlightStyle = {};
 
-    if (matchingEvent && eventStart && eventEnd && isBooked) {
+    if (matchingEvent && eventStart && eventEnd) {
       const overlapStart = new Date(
         Math.max(eventStart.getTime(), slotStart.getTime())
       );
@@ -322,7 +322,12 @@ const CalendarWrapper = () => {
         height: `${(overlapMinutes / 30) * 100}%`,
         left: 0,
         right: 0,
-        backgroundColor: isToday ? "#B3E5C0" : "#D6F5D6", // Customize as needed
+        backgroundColor:
+          isToday && matchingEvent?.isBooked
+            ? "rgba(0, 143, 10, 0.3)" // heavy green – booking today
+            : matchingEvent?.isBooked
+            ? "rgba(0, 153, 0, 0.09)" // green with card – booked slot
+            : "rgba(0, 153, 0, 0.09)", // light green – available slot
         zIndex: 1,
         borderRadius: "4px",
       };
@@ -333,10 +338,11 @@ const CalendarWrapper = () => {
         className="rbc-time-slot group relative bg-white"
         // onClick={handleClick}
       >
-        {isBooked && <div style={partialHighlightStyle} />}
+        {/* {isBooked && <div style={partialHighlightStyle} />} */}
+        {<div style={partialHighlightStyle} />}
         {children}
 
-        {isBooked && isStartOfBooking && (
+        {matchingEvent?.isBooked && isStartOfBooking && (
           <>
             <div
               className="absolute inset-0 flex items-center justify-center"
@@ -345,13 +351,9 @@ const CalendarWrapper = () => {
             >
               <div className="flex items-center gap-1 bg-white px-2 py-[1px] truncate max-w-[90%] border border-soft_200 rounded-md">
                 <span
-                  className={`w-[5px] h-[5px] rounded-full ${
-                    matchingEvent?.status === "missed"
-                      ? "bg-error_9"
-                      : matchingEvent?.status === "ongoing"
-                      ? "bg-green_9"
-                      : "bg-gray_9"
-                  }`}
+                  className={`w-[5px] h-[5px] rounded-full ${getStatusBgClass(
+                    matchingEvent?.status
+                  )}`}
                 />
                 <span className="text-sub_500 text-[10px] font-medium">
                   {matchingEvent?.title}

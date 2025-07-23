@@ -50,7 +50,6 @@ const Appointments = () => {
     });
 
   const { data: bookingsData, isLoading: bookingsDataIsLoading } = useGetData({
-    // url: `appointment/api/doctors/${publicId}/bookings`,
     url: `appointment/api/appointments?doctor=${publicId}&appointmentStatus=${activeTab}&page=0&size=20&sort=createdDate,desc`,
     queryKey: ["GetAllAppointments", activeTab],
     enabled: !!publicId && userType === "doctor",
