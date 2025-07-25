@@ -1035,3 +1035,37 @@ export const convertToEvents = (sessions: any[], appointments: any[] = []) => {
     };
   });
 };
+
+export const videoSideBarTab = [
+  {
+    id: 1,
+    name: "Notes",
+  },
+  {
+    id: 2,
+    name: "Prescriptions",
+  },
+  {
+    id: 3,
+    name: "Files",
+  },
+];
+
+export const prescriptionTabs = [
+  {
+    id: 1,
+    name: "Lab Prescription",
+  },
+  {
+    id: 2,
+    name: "Medicinal Prescription",
+  },
+];
+
+export const mockMedications = [
+  "Paracetamol",
+  "Ibuprofen",
+  "Amoxicillin",
+  "Ciprofloxacin",
+  "Cetirizine",
+];

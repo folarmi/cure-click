@@ -15,9 +15,6 @@ import {
   handleStatusAction,
 } from "../../utils/types";
 import { tabItems } from "../../utils/data";
-// import Modal from "../../components/ui/Modal";
-// import { Review } from "../../components/modals/Review";
-// import { useState } from "react";
 import { getFirstAndLastInitials } from "../../utils/randomUtil";
 import { DefaultProfile } from "../../components/ui/DefaultProfile";
 import {

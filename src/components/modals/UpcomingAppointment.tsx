@@ -14,6 +14,7 @@ import { useState } from "react";
 import { useCustomMutation } from "../../lib/apiCalls";
 import { useAppSelector } from "../../lib/hook";
 import { RootState } from "../../lib/store";
+import { Sidebar } from "../../pages/picture-in-picture/Sidebar";
 
 type Prop = {
   toggleModal: () => void;
@@ -32,10 +33,14 @@ const UpcomingAppointment = ({
   const { publicId, userType } = useAppSelector(
     (state: RootState) => state.auth
   );
-  const [inCall, setInCall] = useState(false);
-  const [roomID, setRoomID] = useState("");
-  const [username, setUsername] = useState<string | undefined>("");
-  const [token, setToken] = useState("");
+  // const [inCall, setInCall] = useState(false);
+  // const [roomID, setRoomID] = useState("");
+  // const [username, setUsername] = useState<string | undefined>("");
+  // const [token, setToken] = useState("");
+  const [inCall, setInCall] = useState(true);
+  const [roomID, setRoomID] = useState("12345678");
+  const [username, setUsername] = useState<string | undefined>("dfghjk");
+  const [token, setToken] = useState("dfghjk");
 
   const handleCancel = () => {
     toggleModal();
@@ -88,21 +93,25 @@ const UpcomingAppointment = ({
         }}
       >
         {/* Zego video container */}
-        <div
-          style={{
-            position: "absolute",
-            inset: 0, // shorthand for top: 0, right: 0, bottom: 0, left: 0
-          }}
-        >
-          {inCall && roomID && token && username && (
-            <ZegoVideoCall
-              token={token}
-              userID={publicId}
-              username={username}
-              selectedAppointment={selectedAppointment}
-              toggleModal={toggleModal}
-            />
-          )}
+
+        <div className="flex h-screen">
+          {/* Sidebar */}
+          <div className="w-[350px] border-r bg-white flex-shrink-0 overflow-y-auto">
+            <Sidebar appointment={selectedAppointment} />
+          </div>
+
+          {/* Video Call Area */}
+          <div className="flex-1 relative bg-black">
+            {inCall && roomID && token && username && (
+              <ZegoVideoCall
+                token={token}
+                userID={publicId}
+                username={username}
+                selectedAppointment={selectedAppointment}
+                toggleModal={toggleModal}
+              />
+            )}
+          </div>
         </div>
 
         {/* Leave button overlay */}

@@ -16,6 +16,7 @@ import Schedule from "../pages/Schedule";
 import Wallet from "../pages/Wallet";
 import ProtectedRoute from "../context/ProtectedRoute";
 import { CalendarWrapper } from "../pages/appointment/CalendarWrapper";
+import { VideoPreviewScreen } from "../pages/picture-in-picture/VideoPreviewScreen";
 
 const RoutePage = () => {
   return (
@@ -33,6 +34,10 @@ const RoutePage = () => {
         <Route path="/dashboard/schedule" element={<Schedule />} />
         <Route path="/dashboard/wallet" element={<Wallet />} />
         <Route path="/dashboard/appointments" element={<Appointments />} />
+        <Route
+          path="/dashboard/appointments/video-ui-preview"
+          element={<VideoPreviewScreen />}
+        />
         <Route
           path="/dashboard/appointments/calendar"
           element={<CalendarWrapper />}
