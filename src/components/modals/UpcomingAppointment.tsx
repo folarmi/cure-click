@@ -107,6 +107,7 @@ const UpcomingAppointment = ({
                 userID={publicId}
                 username={username}
                 selectedAppointment={selectedAppointment}
+                toggleModal={toggleModal}
               />
             )}
           </div>
