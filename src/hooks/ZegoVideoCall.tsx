@@ -478,45 +478,6 @@ export default function ZegoVideoCall({
   const [isMinimized, setIsMinimized] = useState(false);
   const [callDuration, setCallDuration] = useState(0);
   const timerRef = useRef<NodeJS.Timeout>();
-  // const [windowSize, setWindowSize] = useState({ width: 320, height: 180 });
-  // const [isResizing, setIsResizing] = useState(false);
-  // const [startPos, setStartPos] = useState({ x: 0, y: 0 });
-  // const [startSize, setStartSize] = useState({ width: 0, height: 0 });
-
-  // const handleMouseDown = (e: React.MouseEvent) => {
-  //   setIsResizing(true);
-  //   setStartPos({ x: e.clientX, y: e.clientY });
-  //   setStartSize(windowSize);
-  //   e.preventDefault();
-  // };
-
-  // const handleMouseMove = (e: MouseEvent) => {
-  //   if (!isResizing) return;
-  //   const newWidth = Math.max(240, startSize.width + (e.clientX - startPos.x));
-  //   const newHeight = Math.max(
-  //     135,
-  //     startSize.height + (e.clientY - startPos.y)
-  //   );
-  //   setWindowSize({ width: newWidth, height: newHeight });
-  // };
-
-  // const handleMouseUp = () => {
-  //   setIsResizing(false);
-  // };
-
-  // useEffect(() => {
-  //   if (isResizing) {
-  //     window.addEventListener("mousemove", handleMouseMove);
-  //     window.addEventListener("mouseup", handleMouseUp);
-  //   } else {
-  //     window.removeEventListener("mousemove", handleMouseMove);
-  //     window.removeEventListener("mouseup", handleMouseUp);
-  //   }
-  //   return () => {
-  //     window.removeEventListener("mousemove", handleMouseMove);
-  //     window.removeEventListener("mouseup", handleMouseUp);
-  //   };
-  // }, [isResizing]);
 
   const toggleReviewModal = () => {
     triggerToggleUpcomingDetails(dispatch);
