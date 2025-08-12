@@ -9,6 +9,7 @@ import { mockMedications } from "../../utils/data";
 import { SearchInput } from "../../components/ui/SearchInput";
 import { Prescription } from "../../utils/types";
 import { DotsVerticalIcon, TrashIcon } from "@radix-ui/react-icons";
+import { SavePrescription } from "../../components/modals/SavePrescription";
 
 const Medicinal = () => {
   const { control } = useForm();
@@ -17,21 +18,7 @@ const Medicinal = () => {
   const [filteredMeds, setFilteredMeds] = useState<string[]>([]);
   const [selectedMed, setSelectedMed] = useState<string | null>(null);
   const [prescriptions, setPrescriptions] = useState<Prescription[]>([]);
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
-
-  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    setSearchTerm(value);
-
-    if (value.trim() === "") {
-      setFilteredMeds([]);
-    } else {
-      const matches = mockMedications?.filter((med) =>
-        med.toLowerCase().includes(value.toLowerCase())
-      );
-      setFilteredMeds(matches);
-    }
-  };
+  const [savePrescription, setSavePrescription] = useState(false);
 
   const toggleMedicationModal = () => {
     setMedicationModal(!medicationModal);
@@ -52,9 +39,17 @@ const Medicinal = () => {
     setPrescriptions(filtered);
   };
 
+  const toggleModal = () => {
+    setSavePrescription(!savePrescription);
+  };
+
   return (
     <div className="">
-      <SearchInput placeholder="Search for Meds..." onChange={handleSearch} />
+      <SearchInput
+        data={mockMedications}
+        onResults={setFilteredMeds}
+        placeholder="Search for Meds..."
+      />
 
       <div className="flex mt-4 items-center bg-weak_100 py-2 rounded px-3 justify-between">
         <CustomCheckBox
@@ -87,7 +82,7 @@ const Medicinal = () => {
           </Text>
         )}
 
-        {prescriptions.length > 0 && (
+        {prescriptions?.length > 0 && (
           <div className="mt-2 space-y-4">
             {prescriptions.map((item, index) => (
               <div
@@ -132,20 +127,22 @@ const Medicinal = () => {
           >
             Clear Prescription
           </CustomButton>
-          <CustomButton variant="primary" className="">
+          <CustomButton variant="primary" className="" onClick={toggleModal}>
             Save Prescription
           </CustomButton>
         </div>
       </div>
 
       <SidebarModal show={medicationModal} onClose={toggleMedicationModal}>
-        <div className="p-4">
-          <Medication
-            selectedMed={selectedMed!}
-            toggleMedicationModal={toggleMedicationModal}
-            onAddPrescription={handleAddPrescription}
-          />
-        </div>
+        <Medication
+          selectedMed={selectedMed!}
+          toggleMedicationModal={toggleMedicationModal}
+          onAddPrescription={handleAddPrescription}
+        />
+      </SidebarModal>
+
+      <SidebarModal show={savePrescription} onClose={toggleModal}>
+        <SavePrescription toggleModal={toggleModal} />
       </SidebarModal>
     </div>
   );

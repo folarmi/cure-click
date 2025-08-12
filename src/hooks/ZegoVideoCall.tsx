@@ -668,9 +668,10 @@
 
 // Base version for video preview
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ZegoUIKitPrebuilt } from "@zegocloud/zego-uikit-prebuilt";
 import { Appointment } from "../utils/types";
+import { Sidebar } from "../pages/picture-in-picture/Sidebar";
 
 type Prop = {
   userID: string;
@@ -689,10 +690,14 @@ export default function ZegoVideoCall({
   // selectedAppointment,
   toggleModal,
   designMode = false,
-  toggleSidebar,
 }: Prop) {
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const zpRef = useRef<any>(null);
+
+  const toggleSidebar = () => {
+    setSidebarOpen(!sidebarOpen);
+  };
 
   useEffect(() => {
     const appID = Number(import.meta.env.VITE_APP_ID);
@@ -748,22 +753,37 @@ export default function ZegoVideoCall({
   }, [designMode, userID, username]);
 
   return (
-    <div className="relative w-full h-full">
-      {/* Floating Toggle Button (only in design mode) */}
-      {designMode && toggleSidebar && (
-        <button
-          onClick={toggleSidebar}
-          className="absolute top-4 left-4 z-50 bg-white text-gray-800 text-sm font-medium px-3 py-2 rounded-md shadow-md hover:bg-gray-100 transition"
-        >
-          Toggle Sidebar
-        </button>
+    // <div className="relative w-full h-full">
+    //   {/* Floating Toggle Button (only in design mode) */}
+    //   {designMode && toggleSidebar && (
+    //     <button
+    //       onClick={toggleSidebar}
+    //       className="absolute top-4 left-4 z-50 bg-white text-gray-800 text-sm font-medium px-3 py-2 rounded-md shadow-md hover:bg-gray-100 transition"
+    //     >
+    //       Toggle Sidebar
+    //     </button>
+    //   )}
+
+    //   {/* Zego Container */}
+    // <div
+    //   ref={containerRef}
+    //   className="absolute inset-0 w-full h-full bg-black"
+    // />
+    // </div>
+    <div className="flex h-screen">
+      {sidebarOpen && (
+        <div className="w-[410px] border-r bg-white flex-shrink-0 overflow-y-auto p-5">
+          <Sidebar />
+        </div>
       )}
 
-      {/* Zego Container */}
-      <div
-        ref={containerRef}
-        className="absolute inset-0 w-full h-full bg-black"
-      />
+      {/* Zego UI */}
+      <div className="flex-1 relative bg-black">
+        <div
+          ref={containerRef}
+          className="absolute inset-0 w-full h-full bg-black"
+        />
+      </div>
     </div>
   );
 }

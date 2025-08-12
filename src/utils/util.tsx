@@ -213,6 +213,7 @@ export function convertToLocalTimeFormat(timeString: string): string {
 export const getCurrencySymbol = (currency: string): string => {
   const currencySymbols: Record<string, string> = {
     DOLLAR: "$",
+    USD: "$",
     NAIRA: "₦",
     EURO: "€",
     POUND: "£",

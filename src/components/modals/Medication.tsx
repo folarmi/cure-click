@@ -62,7 +62,7 @@ const Medication = ({
   };
 
   return (
-    <div className="w-full bg-white rounded-lg p-6 border border-gray_3 max-w-md">
+    <div className=" bg-white rounded-lg p-6 border border-gray_3 w-[384px]">
       <div className="flex items-center justify-between">
         <Text as="p" size="4" className="text-gray_12 font-semibold">
           {selectedMed}
@@ -74,7 +74,7 @@ const Medication = ({
         />
       </div>
 
-      <form className="mt-6">
+      <form className="mt-4">
         {/* Measurement */}
         <label className="block text-lg font-medium text-black_contrast mb-1">
           Measurement
@@ -153,13 +153,3 @@ const Medication = ({
 };
 
 export { Medication };
-
-// {
-//     "medication": "Paracetamol",
-//     "quantity": 2,
-//     "measurement": "",
-//     "dosageAmount": 2,
-//     "dosageUnit": "",
-//     "frequency": 1,
-//     "duration": ""
-// }

@@ -84,9 +84,7 @@ const CalendarWrapper = () => {
   const { getValues } = useForm<CalendarFormValues>({
     defaultValues: {},
   });
-  console.log(
-    convertToEvents(availableSessions, appointmentsData?.data?.content)
-  );
+
   const getValuesRef = useRef(getValues);
   getValuesRef.current = getValues;
 

@@ -15,20 +15,14 @@ import { CompactCalendar } from "./CompactCalendar";
 
 const DoctorShareProfile = () => {
   const [pricingModal, setPricingmodal] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const profileUrl = "https://cureclick.com/fada12365";
   const { data: doctorProfile } = useGetDoctorProfile();
-  // const { data: doctorAvailableSessions } = useGetDoctorAvailableSessions(
-  //   doctorProfile?.data?.publicId
-  // );
+
   const toggleModal = () => {
     setPricingmodal(!pricingModal);
   };
 
-  // const scheduleData = {
-  //   ...doctorAvailableSessions?.data,
-  //   date: doctorAvailableSessions?.date,
-  // };
-
-  // Sample start date (October 1, 2023)
   const startDate = new Date(2023, 9, 1);
 
   // Sample available dates (YYYY-MM-DD format)
@@ -49,6 +43,16 @@ const DoctorShareProfile = () => {
           ? prev.filter((d) => d !== dateStr) // Remove if exists
           : [...prev, dateStr] // Add if doesn't exist
     );
+  };
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(profileUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error("Failed to copy: ", err);
+    }
   };
 
   return (
@@ -86,18 +90,19 @@ const DoctorShareProfile = () => {
           Share your profile, amplify your reach
         </Text>
         <Text as="p" size="1" weight="regular" className="text-gray10 pt-4">
-          https://cureclick.com/fada12365
+          {profileUrl}
         </Text>
 
         <Button
+          onClick={handleCopy}
           size="2"
           style={{
             border: "1px solid var(--border-gray)",
           }}
-          className="bg-white mt-2 mb-6 font-semibold text-black_contrast pl-2 text-sm w-full rounded-md"
+          className="bg-white mt-2 mb-6 font-semibold text-black_contrast pl-2 text-sm w-full rounded-md cursor-pointer"
         >
           <CopyIcon className=" w-4 h-4" />
-          Copy Link
+          {copied ? "Copied!" : "Copy Link"}
         </Button>
 
         <Callout.Root className="bg-accent_alpha_3 mt-4">
@@ -110,7 +115,6 @@ const DoctorShareProfile = () => {
       </Box>
 
       <Box className=" rounded-xl px-4 py-3 mt-4">
-        {/* <DoctorCalendar scheduleData={scheduleData} /> */}
         <CompactCalendar
           startDate={startDate}
           availableDates={availableDates}

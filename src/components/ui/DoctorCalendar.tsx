@@ -137,24 +137,6 @@ const DoctorCalendar = ({
       return;
     }
 
-    // Get start time from slot
-    // const [startTime] = selectedTimeSlot.split(" - ");
-
-    // Parse the selected time on the selected date
-    // const selectedStartDateTime = parse(
-    //   `${selectedDate.toDateString()} ${startTime}`,
-    //   "EEE MMM dd yyyy h:mm a",
-    //   new Date()
-    // );
-
-    // const now = new Date();
-
-    // if (isBefore(selectedStartDateTime, now)) {
-    //   setSelectedDate(null);
-    //   toast.error("You cannot select a time in the past.");
-    //   return;
-    // }
-
     const payload = {
       timeSlot: selectedTimeSlot,
       date: selectedDate?.toISOString(),
@@ -174,87 +156,6 @@ const DoctorCalendar = ({
       toast.error("Failed to handle time slot selection:", error);
     }
   };
-
-  // const handleSelectedDay = (day: Date) => {
-  //   // 🧭 Get the schedule's base date (start of the week)
-  //   const baseDate = new Date(scheduleData.date);
-  //   const baseWeekStart = new Date(baseDate);
-  //   baseWeekStart.setDate(baseDate.getDate() - baseDate.getDay()); // Sunday of that week
-
-  //   const baseWeekEnd = new Date(baseWeekStart);
-  //   baseWeekEnd.setDate(baseWeekStart.getDate() + 6); // Saturday of that week
-
-  //   const today = new Date();
-  //   today.setHours(0, 0, 0, 0); // strip time to compare only dates
-
-  //   // Disallow booking in the past regardless of recurrence
-  //   if (day < today) {
-  //     toast.warn("Selected date is in the past.");
-  //     setAvailableTimes([]);
-  //     return;
-  //   }
-
-  //   // For non-recurring schedules, also check the doctor's availability window
-  //   if (!scheduleData.recurring) {
-  //     // if (day < baseWeekStart || day > baseWeekEnd) {
-  //     //   toast.warn("Selected date is outside of doctor's schedule.");
-  //     //   setAvailableTimes([]);
-  //     //   return;
-  //     // }
-  //     // Normalize all dates to 00:00:00 for accurate comparison
-  //     const dayOnly = new Date(day);
-  //     dayOnly.setHours(0, 0, 0, 0);
-
-  //     const weekStartOnly = new Date(baseWeekStart);
-  //     weekStartOnly.setHours(0, 0, 0, 0);
-
-  //     const weekEndOnly = new Date(baseWeekEnd);
-  //     weekEndOnly.setHours(0, 0, 0, 0);
-
-  //     if (dayOnly < weekStartOnly || dayOnly > weekEndOnly) {
-  //       toast.warn("Selected date is outside of doctor's schedule.");
-  //       setAvailableTimes([]);
-  //       return;
-  //     }
-  //   }
-  //   const dayOfWeek = day.toLocaleDateString("en-US", { weekday: "long" });
-  //   const backendDay = dayMap[dayOfWeek];
-
-  //   const matched = scheduleData?.sessions.find(
-  //     (item: any) => item.dayOfTheWeek === backendDay
-  //   );
-
-  //   if (!matched?.available) {
-  //     toast.warn("Doctor isn't available");
-  //     return;
-  //   }
-
-  //   const formattedTimes =
-  //     matched?.localTimes.map((time: string) => {
-  //       const [hours, minutes] = time.split(":").map(Number);
-  //       const start = new Date();
-  //       start.setHours(hours, minutes);
-
-  //       const end = new Date(start);
-  //       end.setHours(end.getHours() + 1); // 1-hour slot
-
-  //       const startTime = start.toLocaleTimeString([], {
-  //         hour: "numeric",
-  //         minute: "2-digit",
-  //         hour12: true,
-  //       });
-
-  //       const endTime = end.toLocaleTimeString([], {
-  //         hour: "numeric",
-  //         minute: "2-digit",
-  //         hour12: true,
-  //       });
-
-  //       return { timeSlot: `${startTime} - ${endTime}` };
-  //     }) ?? [];
-
-  //   setAvailableTimes(formattedTimes);
-  // };
 
   const handleSelectedDay = (day: Date) => {
     const today = new Date();

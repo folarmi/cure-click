@@ -5,14 +5,14 @@ import mark from "../../assets/paymentSuccess.svg";
 import { RootState } from "../../lib/store";
 import { useAppSelector } from "../../lib/hook";
 import { combineDateAndTimeToISO } from "../../utils/calendarutil";
+import { format, parseISO } from "date-fns";
 
 type Prop = {
-  toggleModal: () => void;
   status: string | null;
+  toggleModal: () => void;
   createAppointment: () => void;
   transactionID: string | null;
   serviceFee: string | null;
-  customerEmail: string | null;
 };
 
 const PaymentConfirmationModal = ({
@@ -41,9 +41,10 @@ const PaymentConfirmationModal = ({
       createAppointment();
     },
   });
-
+  console.log(selectedDate);
   const handleAppointmentBooking = () => {
     const [startTime] = timeSlot.split("-").map((part: string) => part.trim());
+
     const formData = {
       appointmentDateTime: combineDateAndTimeToISO(selectedDate, startTime),
       currency: "NGN",
@@ -51,8 +52,12 @@ const PaymentConfirmationModal = ({
       patientName: userObject?.username,
       doctorName: doctorData?.data?.firstname,
       doctorPricing: doctorData?.data?.pricing,
+      // narration: "string",
+      narration: `Payment for appointment with Dr" + ${doctorData?.data?.firstname} + "for" + ${userObject?.username}`,
+      type: "APPOINTMENT",
+      paymentMethod: "flutterwave",
     };
-    // console.log(formData);
+
     verifyPaymentMutation.mutate(formData);
   };
 
@@ -76,7 +81,7 @@ const PaymentConfirmationModal = ({
             Transaction Date
           </Text>
           <Text as="p" weight="medium" size="3" className="text-gray12">
-            12 September 2023 at 06:32pm
+            {format(parseISO(selectedDate), "d MMMM yyyy")}
           </Text>
         </Flex>
 

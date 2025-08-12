@@ -14,7 +14,7 @@ import { useState } from "react";
 import { useCustomMutation } from "../../lib/apiCalls";
 import { useAppSelector } from "../../lib/hook";
 import { RootState } from "../../lib/store";
-import { Sidebar } from "../../pages/picture-in-picture/Sidebar";
+// import { Sidebar } from "../../pages/picture-in-picture/Sidebar";
 
 type Prop = {
   toggleModal: () => void;
@@ -33,14 +33,14 @@ const UpcomingAppointment = ({
   const { publicId, userType } = useAppSelector(
     (state: RootState) => state.auth
   );
-  // const [inCall, setInCall] = useState(false);
-  // const [roomID, setRoomID] = useState("");
-  // const [username, setUsername] = useState<string | undefined>("");
-  // const [token, setToken] = useState("");
-  const [inCall, setInCall] = useState(true);
-  const [roomID, setRoomID] = useState("12345678");
-  const [username, setUsername] = useState<string | undefined>("dfghjk");
-  const [token, setToken] = useState("dfghjk");
+  const [inCall, setInCall] = useState(false);
+  const [roomID, setRoomID] = useState("");
+  const [username, setUsername] = useState<string | undefined>("");
+  const [token, setToken] = useState("");
+  // const [inCall, setInCall] = useState(true);
+  // const [roomID, setRoomID] = useState("12345678");
+  // const [username, setUsername] = useState<string | undefined>("dfghjk");
+  // const [token, setToken] = useState("dfghjk");
 
   const handleCancel = () => {
     toggleModal();
@@ -95,12 +95,11 @@ const UpcomingAppointment = ({
         {/* Zego video container */}
 
         <div className="flex h-screen">
-          {/* Sidebar */}
+          {/* Sidebar
           <div className="w-[350px] border-r bg-white flex-shrink-0 overflow-y-auto">
-            <Sidebar appointment={selectedAppointment} />
-          </div>
+            <Sidebar />
+          </div> */}
 
-          {/* Video Call Area */}
           <div className="flex-1 relative bg-black">
             {inCall && roomID && token && username && (
               <ZegoVideoCall
@@ -108,7 +107,6 @@ const UpcomingAppointment = ({
                 userID={publicId}
                 username={username}
                 selectedAppointment={selectedAppointment}
-                toggleModal={toggleModal}
               />
             )}
           </div>

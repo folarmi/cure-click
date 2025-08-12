@@ -1,4 +1,5 @@
 import { prescriptionTabs } from "../../utils/data";
+import { Labs } from "./Labs";
 import { Medicinal } from "./Medicinal";
 
 type Prop = {
@@ -33,6 +34,13 @@ const Prescriptions = ({ activePrescription, setActivePrescription }: Prop) => {
         <div>
           <section className="mt-4 ">
             <Medicinal />
+          </section>
+        </div>
+      )}
+      {activePrescription === "Lab Prescription" && (
+        <div>
+          <section className="mt-4 ">
+            <Labs />
           </section>
         </div>
       )}

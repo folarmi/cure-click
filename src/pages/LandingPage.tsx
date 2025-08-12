@@ -21,7 +21,7 @@ const LandingPage = () => {
             className="w-full"
             onClick={() => dispatch(setUserType("doctor"))}
           >
-            I am a Consultant
+            I am a Doctor
           </CustomButton>
         </Link>
 
@@ -31,7 +31,7 @@ const LandingPage = () => {
             className="w-full"
             onClick={() => dispatch(setUserType("patient"))}
           >
-            I need a Consultation
+            I am a Patient
           </CustomButton>
         </Link>
 

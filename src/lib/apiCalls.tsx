@@ -99,6 +99,8 @@ export const useCustomMutation = <
       try {
         let message: string | string[] | Record<string, string[]>;
         if (options.errorMessage) {
+          console.log(options);
+
           message = options.errorMessage(error) || getApiErrors(error);
         } else {
           message = getApiErrors(error);

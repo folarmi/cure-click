@@ -135,7 +135,7 @@ const Schedule = () => {
 
     createPaymentLinkMutation.mutate(paymentFormData, {
       onSuccess: (data) => {
-        handleOpenNewTab(data?.data?.data?.link);
+        handleOpenNewTab(data?.data?.link);
       },
     });
   };
@@ -425,7 +425,6 @@ const Schedule = () => {
             }
             transactionID={transactionId}
             serviceFee={singleDoctorData?.data?.pricing}
-            customerEmail={singleDoctorData?.data?.email}
           />
         </div>
       </Modal>
@@ -434,3 +433,15 @@ const Schedule = () => {
 };
 
 export default Schedule;
+
+// {
+//   "doctorName": "string",
+//   "appointmentDateTime": "2025-08-12T07:17:53.106Z",
+//   "doctorPricing": 0,
+//   "currency": "USD",
+//   "patientEmail": "string",
+//   "patientName": "string",
+// "narration": "string",
+// "type": "APPOINTMENT",
+// "paymentMethod": "string"
+// }
