@@ -20,7 +20,7 @@ import {
   useGetDoctorProfile,
   useGetPatientProfile,
 } from "../lib/apiCalls";
-import { getFullName } from "../utils/util";
+import { getCurrencySymbol, getFullName } from "../utils/util";
 import { Loader } from "../components/ui/Loader";
 import { useEffect, useMemo } from "react";
 import { setPublicId, updateUserObject } from "../lib/features/authSlice";
@@ -86,7 +86,6 @@ const Dashboard = () => {
     patientProfileData?.data?.publicId,
     userType,
   ]);
-
   return (
     <DashboardLayout ifHeader={false}>
       {userType === "patient" ? (
@@ -132,7 +131,13 @@ const Dashboard = () => {
               </div>
 
               <div className="flex flex-col lg:flex-row">
-                {/* <section className="flex flex-wrap w-full md:w-[75%] order-2 md:order-1 mt-6 lg:mt-0">
+                <section
+                  className={`flex flex-wrap w-full xl:w-[85%] 2xl:w-[75%] order-2 md:order-1 mt-6 lg:mt-0 ${
+                    doctorData?.data?.content?.length < 3
+                      ? "justify-start"
+                      : "justify-evenly"
+                  }`}
+                >
                   {doctorData?.data?.content?.length > 0 ? (
                     doctorData?.data?.content?.map((item: any) => (
                       <DoctorCard
@@ -145,31 +150,9 @@ const Dashboard = () => {
                         doctorType={item?.specialization || "N/A"}
                         desc={item?.hospitalWorkPlace || "N/A"}
                         noOfSessions={3}
-                        cost="$35 Per Session"
-                        time="Today at 2:30pm"
-                        review="5 (13 reviews)"
-                        id={item?.publicId}
-                      />
-                    ))
-                  ) : (
-                    <EmptyDoctorSearch />
-                  )}
-                </section> */}
-
-                <section className="flex flex-wrap justify-evenly w-full xl:w-[85%] 2xl:w-[75%] order-2 md:order-1 mt-6 lg:mt-0">
-                  {doctorData?.data?.content?.length > 0 ? (
-                    doctorData?.data?.content?.map((item: any) => (
-                      <DoctorCard
-                        key={item?.publicId}
-                        image={item?.profilePictureUrl}
-                        doctorName={`${getFullName(
-                          item?.firstname,
-                          item?.lastname
-                        )}`}
-                        doctorType={item?.specialization || "N/A"}
-                        desc={item?.hospitalWorkPlace || "N/A"}
-                        noOfSessions={3}
-                        cost="$35 Per Session"
+                        cost={`${getCurrencySymbol(item?.currency || "NAIRA")}${
+                          item?.pricing
+                        } Per Session`}
                         time="Today at 2:30pm"
                         review="5 (13 reviews)"
                         id={item?.publicId}

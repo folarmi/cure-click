@@ -32,10 +32,15 @@ const UpcomingAppointment = ({
   const { publicId, userType } = useAppSelector(
     (state: RootState) => state.auth
   );
+
   const [inCall, setInCall] = useState(false);
   const [roomID, setRoomID] = useState("");
   const [username, setUsername] = useState<string | undefined>("");
   const [token, setToken] = useState("");
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const toggleSidebar = () => {
+    setSidebarOpen(!sidebarOpen);
+  };
 
   const handleCancel = () => {
     toggleModal();
@@ -53,6 +58,7 @@ const UpcomingAppointment = ({
     errorMessage: (error: any) => error?.response?.data?.message,
     onSuccessCallback: (data: any) => {
       const tokens = data?.data;
+
       const token =
         userType === "patient" ? tokens?.patientToken : tokens?.doctorToken;
 
@@ -88,21 +94,25 @@ const UpcomingAppointment = ({
         }}
       >
         {/* Zego video container */}
-        <div
-          style={{
-            position: "absolute",
-            inset: 0, // shorthand for top: 0, right: 0, bottom: 0, left: 0
-          }}
-        >
-          {inCall && roomID && token && username && (
-            <ZegoVideoCall
-              token={token}
-              userID={publicId}
-              username={username}
-              selectedAppointment={selectedAppointment}
-              toggleModal={toggleModal}
-            />
-          )}
+
+        <div className="flex h-screen">
+          {/* Sidebar
+          <div className="w-[350px] border-r bg-white flex-shrink-0 overflow-y-auto">
+            <Sidebar />
+          </div> */}
+
+          <div className="flex-1 relative bg-black">
+            {inCall && roomID && token && username && (
+              <ZegoVideoCall
+                token={token}
+                userID={publicId}
+                username={username}
+                selectedAppointment={selectedAppointment}
+                toggleModal={toggleModal}
+                toggleSidebar={toggleSidebar}
+              />
+            )}
+          </div>
         </div>
 
         {/* Leave button overlay */}

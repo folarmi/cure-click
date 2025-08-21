@@ -88,9 +88,11 @@ api.interceptors.response.use(
       try {
         const params = new URLSearchParams();
         params.append("client_id", import.meta.env.VITE_CLIENT_ID);
-        params.append("client_secret", "a1CrgMpknrBzYV4hRGTmcgcgS7TgDT9S");
+        params.append("client_secret", import.meta.env.VITE_ClIENT_SECRET);
         params.append("grant_type", import.meta.env.VITE_REFRESH_TOKEN);
-        params.append("token", refreshToken);
+        // params.append("grant_type", "token");
+        // params.append("token", refreshToken);
+        params.append("refresh_token", refreshToken);
 
         const response = await axios.post(
           `${import.meta.env.VITE_BASE_URL}auth/${

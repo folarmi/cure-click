@@ -7,6 +7,10 @@
   font-optical-sizing: auto;
 }
 
+.cabin {
+  font-family: "Cabin", sans-serif;
+}
+
 :root {
   --color-bg: #f0f0f0;
   --color-text: blue;
@@ -232,4 +236,18 @@
 .rbc-time-content .rbc-time-slot {
   pointer-events: auto !important;
   cursor: pointer;
+}
+
+.ql-container.ql-snow {
+  border: none !important;
+  background-color: rgba(0, 0, 0, 0.01) !important;
+  /* background-color: red !important; */
+  margin-top: 10px;
+  height: 450px;
+  overflow-y: scroll;
+}
+
+.ql-toolbar {
+  background-color: #f2f4f7 !important;
+  border-radius: 6px !important;
 }

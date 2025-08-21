@@ -1,12 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useForm } from "react-hook-form";
-import React, {
-  useCallback,
-  useEffect,
-  // useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   CalendarFormValues,
   CalendarView,
@@ -84,9 +78,7 @@ const CalendarWrapper = () => {
   const { getValues } = useForm<CalendarFormValues>({
     defaultValues: {},
   });
-  console.log(
-    convertToEvents(availableSessions, appointmentsData?.data?.content)
-  );
+
   const getValuesRef = useRef(getValues);
   getValuesRef.current = getValues;
 
@@ -356,7 +348,7 @@ const CalendarWrapper = () => {
                   )}`}
                 />
                 <span className="text-sub_500 text-[10px] font-medium">
-                  {matchingEvent?.title}
+                  {matchingEvent?.title}sss
                 </span>
               </div>
             </div>

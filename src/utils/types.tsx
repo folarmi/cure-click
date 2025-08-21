@@ -317,3 +317,27 @@ export function combineDateAndTimeUTC(dateString: string, timeString: string) {
   // Parse as UTC
   return new Date(dateTimeString).toISOString();
 }
+
+export type Prescription = {
+  weight: number;
+  medication: string;
+  quantity: number;
+  measurement: string;
+  dosageAmount: number;
+  drugType: string;
+  dosageUnit: string;
+  frequency: number;
+  duration: string;
+  selected?: boolean;
+};
+
+export interface MedicationType {
+  name: string;
+  genericName: string;
+  strength: string | null;
+  publicId: string;
+  createdDate: string; // or Date if you'll parse it
+  lastModifiedDate: string; // or Date if you'll parse it
+  createdBy: string;
+  modifiedBy: string | null;
+}

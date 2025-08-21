@@ -13,9 +13,11 @@ import {
   VerifyEmail,
 } from "../pages";
 import Schedule from "../pages/Schedule";
-import Wallet from "../pages/Wallet";
 import ProtectedRoute from "../context/ProtectedRoute";
 import { CalendarWrapper } from "../pages/appointment/CalendarWrapper";
+import { VideoPreviewScreen } from "../pages/picture-in-picture/VideoPreviewScreen";
+import Transactions from "../pages/Transactions";
+import { VerifyDoctor } from "../pages/verifyDoctor/VerifyDoctor";
 
 const RoutePage = () => {
   return (
@@ -28,11 +30,16 @@ const RoutePage = () => {
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route element={<ProtectedRoute />}>
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/verify-doctor" element={<VerifyDoctor />} />
         <Route path="/dashboard/results" element={<SearchResultsDashboard />} />
         <Route path="/dashboard/single-doctor/:id" element={<SingleDoctor />} />
         <Route path="/dashboard/schedule" element={<Schedule />} />
-        <Route path="/dashboard/wallet" element={<Wallet />} />
+        <Route path="/dashboard/transactions" element={<Transactions />} />
         <Route path="/dashboard/appointments" element={<Appointments />} />
+        <Route
+          path="/dashboard/appointments/video-ui-preview"
+          element={<VideoPreviewScreen />}
+        />
         <Route
           path="/dashboard/appointments/calendar"
           element={<CalendarWrapper />}

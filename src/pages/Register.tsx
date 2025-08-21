@@ -15,21 +15,27 @@ const Register = () => {
   const { control, handleSubmit } = useForm();
   const navigate = useNavigate();
   const registerMutation = useCustomMutation({
-    // endpoint: `appointment/api/${
-    //   userType === "patient" ? "patients" : "doctors"
-    // }/create-account?verificationMethod=jwt`,
     endpoint: `appointment/api/${
       userType === "patient" ? "patients" : "doctors"
-    }/create-account`,
-    successMessage: () => "Registration successful!",
-    errorMessage: (error: any) => error?.response?.data?.remark,
-    onSuccessCallback: () => {
-      navigate("/login");
-    },
+    }/create-account?verificationMethod=jwt`,
+    // endpoint: `appointment/api/${
+    //   userType === "patient" ? "patients" : "doctors"
+    // }/create-account`,
+    // successMessage: () => "Registration successful!",
+    // errorMessage: (error: any) => error?.response?.data?.remark,
+    // onSuccessCallback: () => {
+    //   navigate("/login");
+    // },
   });
 
   const submitForm = (data: any) => {
-    registerMutation.mutate(data);
+    const formData = {
+      ...data,
+      currency: "USD",
+      longitude: 0.15523,
+      latitude: 0.1555,
+    };
+    registerMutation.mutate(formData);
   };
 
   return (
