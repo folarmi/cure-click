@@ -330,3 +330,14 @@ export type Prescription = {
   duration: string;
   selected?: boolean;
 };
+
+export interface MedicationType {
+  name: string;
+  genericName: string;
+  strength: string | null;
+  publicId: string;
+  createdDate: string; // or Date if you'll parse it
+  lastModifiedDate: string; // or Date if you'll parse it
+  createdBy: string;
+  modifiedBy: string | null;
+}

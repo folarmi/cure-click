@@ -14,7 +14,6 @@ import { useState } from "react";
 import { useCustomMutation } from "../../lib/apiCalls";
 import { useAppSelector } from "../../lib/hook";
 import { RootState } from "../../lib/store";
-// import { Sidebar } from "../../pages/picture-in-picture/Sidebar";
 
 type Prop = {
   toggleModal: () => void;
@@ -33,14 +32,15 @@ const UpcomingAppointment = ({
   const { publicId, userType } = useAppSelector(
     (state: RootState) => state.auth
   );
+
   const [inCall, setInCall] = useState(false);
   const [roomID, setRoomID] = useState("");
   const [username, setUsername] = useState<string | undefined>("");
   const [token, setToken] = useState("");
-  // const [inCall, setInCall] = useState(true);
-  // const [roomID, setRoomID] = useState("12345678");
-  // const [username, setUsername] = useState<string | undefined>("dfghjk");
-  // const [token, setToken] = useState("dfghjk");
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const toggleSidebar = () => {
+    setSidebarOpen(!sidebarOpen);
+  };
 
   const handleCancel = () => {
     toggleModal();
@@ -58,6 +58,7 @@ const UpcomingAppointment = ({
     errorMessage: (error: any) => error?.response?.data?.message,
     onSuccessCallback: (data: any) => {
       const tokens = data?.data;
+
       const token =
         userType === "patient" ? tokens?.patientToken : tokens?.doctorToken;
 
@@ -108,6 +109,7 @@ const UpcomingAppointment = ({
                 username={username}
                 selectedAppointment={selectedAppointment}
                 toggleModal={toggleModal}
+                toggleSidebar={toggleSidebar}
               />
             )}
           </div>

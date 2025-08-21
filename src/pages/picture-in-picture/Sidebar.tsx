@@ -16,7 +16,7 @@ import { BiArrowBack } from "react-icons/bi";
 const Sidebar = () => {
   const [activeTab, setActiveTab] = useState("Prescriptions");
   const [activePrescription, setActivePrescription] = useState<null | string>(
-    "Lab Prescription"
+    "Medicinal Prescription"
   );
 
   return (

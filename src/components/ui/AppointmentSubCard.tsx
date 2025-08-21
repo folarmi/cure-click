@@ -56,14 +56,14 @@ const AppointmentSubCard = ({ status = "PENDING", date, time }: Prop) => {
         </Text>
       </Flex>
 
-      <Flex align="center" justify="between" className="mb-4">
+      {/* <Flex align="center" justify="between" className="mb-4">
         <Text as="p" weight="regular" size="3" className="text-gray11">
           Appointment Fee
         </Text>
         <Text as="p" weight="medium" size="3" className="text-gray12">
           NGN 30,500.00
         </Text>
-      </Flex>
+      </Flex> */}
     </Box>
   );
 };

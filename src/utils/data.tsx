@@ -54,9 +54,9 @@ export const navBarItems = [
   },
   {
     id: 3,
-    name: "Wallet",
+    name: "Transactions",
     icon: IoWalletOutline,
-    path: "/dashboard/wallet",
+    path: "/dashboard/transactions",
   },
   // {
   //   id: 4,
@@ -267,11 +267,11 @@ export const sampleSpecializations = [
 // ];
 
 export const sampleCurrencies = [
-  { value: "DOLLAR", label: "DOLLAR" },
-  { value: "NAIRA", label: "NAIRA" },
-  { value: "EURO", label: "EURO" },
+  { value: "USD", label: "Usd" },
+  { value: "NGN", label: "Naira" },
+  { value: "EUR", label: "Euro" },
+  { value: "GBP", label: "Gbp" },
 ];
-
 export const sampleTime = [
   {
     id: 1,
@@ -306,7 +306,7 @@ export const tableHeader = [
   },
   {
     id: 3,
-    name: "Type",
+    name: "State",
   },
   {
     id: 4,
@@ -317,23 +317,23 @@ export const tableHeader = [
 export const tableSample = [
   {
     id: 1,
-    desc: "Wallet Deposit",
+    desc: "Appointment with Dr King",
     amt: "+ NGN 30,000",
-    type: "Wallet Deposit",
+    status: "Successful",
     date: "Jun 10, 2022 at 12:32pm",
   },
   {
     id: 2,
     desc: "Appointment with Dr King",
     amt: "- NGN 30,000",
-    type: "Appointment",
+    status: "Failed",
     date: "Jun 10, 2022 at 12:32pm",
   },
   {
     id: 3,
-    desc: "Refund from Dr King",
+    desc: "Appointment Refund from Dr King",
     amt: "+ NGN 30,000",
-    type: "Refund",
+    status: "pending",
     date: "Jun 10, 2022 at 12:32pm",
   },
 ];
@@ -446,6 +446,25 @@ export const reasonsForCancelling = [
   {
     label: "Doctor Did Not Attend session",
     value: "Doctor Did Not Attend session",
+  },
+  {
+    label: "Other Reasons",
+    value: "Other Reasons",
+  },
+];
+
+export const transactionsReasonsForCancelling = [
+  {
+    label: "Booking failed",
+    value: "Booking failed",
+  },
+  {
+    label: "Doctor unavailable",
+    value: "Doctor unavailable",
+  },
+  {
+    label: "Mistaken payment",
+    value: "Mistaken payment",
   },
   {
     label: "Other Reasons",
@@ -900,6 +919,21 @@ export const tabItems = [
   { label: "Rescheduled", value: "RESCHEDULED", onlyFor: "doctor" },
 ];
 
+export const transactionTabs = [
+  {
+    label: "All Transactions",
+    value: "",
+  },
+  {
+    label: "Used",
+    value: "USED",
+  },
+  {
+    label: "Paid",
+    value: "PAID",
+  },
+];
+
 // RBC stuff
 export const calendarSwitch = [
   {
@@ -1018,11 +1052,16 @@ export const convertToEvents = (sessions: any[], appointments: any[] = []) => {
   return sessions?.map((session, index) => {
     const sessionStart = new Date(session);
     const sessionDate = format(sessionStart, "yyyy-MM-dd");
+    const sessionTime = format(sessionStart, "HH:mm:ss");
     const end = new Date(sessionStart.getTime() + 60 * 60 * 1000);
+
     // Find appointment matching this session's date
     const matchedAppointment = appointments.find(
-      (appointment) => appointment?.appointmentDate === sessionDate
+      (appointment) =>
+        appointment?.appointmentDate === sessionDate &&
+        appointment?.appointmentTime === sessionTime
     );
+
     return {
       id: index + 1,
       title: matchedAppointment?.details || session.title,
@@ -1068,4 +1107,11 @@ export const mockMedications = [
   "Amoxicillin",
   "Ciprofloxacin",
   "Cetirizine",
+];
+
+export const durationOptions = [
+  { label: "3 Days", value: "3" },
+  { label: "5 Days", value: "5" },
+  { label: "7 Days", value: "7" },
+  { label: "10 Days", value: "10" },
 ];

@@ -69,6 +69,8 @@ export default {
         warning_9: "#FFC53D",
         warning_11: "#AB6400",
         error_9: "#E5484D",
+        amber_3: "#FFF7C2",
+        amber_11: "#AB6400",
         error_alpha_9: "#C40006D3",
         black_contrast: "#1C2024",
         tokens_colors_text: "#1C2024",

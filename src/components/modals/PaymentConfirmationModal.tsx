@@ -41,7 +41,7 @@ const PaymentConfirmationModal = ({
       createAppointment();
     },
   });
-  console.log(selectedDate);
+
   const handleAppointmentBooking = () => {
     const [startTime] = timeSlot.split("-").map((part: string) => part.trim());
 

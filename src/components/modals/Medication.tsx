@@ -85,12 +85,14 @@ const Medication = ({
             name="weight"
             options={quantityOptions}
             placeholder=""
+            rules={{ required: "Required" }}
           />
           <CustomSelect
             control={control}
             name="measurementOptions"
             placeholder=""
             options={measurementOptions}
+            rules={{ required: "Required" }}
           />
         </div>
 
@@ -117,6 +119,7 @@ const Medication = ({
               name="drugType"
               placeholder=""
               className=""
+              rules={{ required: "Required" }}
             />
           </div>
 
@@ -138,6 +141,7 @@ const Medication = ({
           label=""
           placeholder=""
           className="mb-6"
+          rules={{ required: "Required" }}
         />
 
         <CustomButton
